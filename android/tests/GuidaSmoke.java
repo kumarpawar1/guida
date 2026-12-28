@@ -60,13 +60,13 @@ public final class GuidaSmoke extends Instrumentation {
             runOnMainSync(() -> web = findWebView(activity.getWindow().getDecorView()));
             if (web == null) throw new Exception("Missing study view");
             for (int i=0; i<180; i++) {
-                String ready = eval("!!document.querySelector('#app .question, #app .reader, #app .columns') || document.body?.innerText.includes('Unable to load')");
+                String ready = eval("!!document.querySelector('#app .question, #app .reader, #app .columns') || document.body?.innerText.includes('Unable to load') || (typeof S!=='undefined' && S && S.exam && document.querySelector('#timer'))");
                 if ("true".equals(ready)) break;
                 Thread.sleep(1000);
             }
-            check("local study content","all.length===7020 && words.length===6214 && lessons.length===25 && DRIVE_CARDS.length===105");
+            check("local study content","all.length===50 && words.length===6214 && lessons.length===25 && DRIVE_CARDS.length===105");
             if ("journey".equals(phase)) {
-                check("upgrade data retained","S.scores['18924'].seen>=1 && S.stars['18924']");
+                check("study data retained","S.scores['80004'].seen>=1 && S.stars['80004']");
                 tap("nav:5");check("licence journey","page===5 && document.querySelectorAll('.jnode').length===19");
                 tap("journey:to-profile");
                 eval("Object.entries({age:'yes',nation:'other',res:'reg',stay:'long',place:'MI',city:'Milano',lic:'none',gear:'manual',medical:'ordinary',support:'no'}).forEach(([k,v])=>document.getElementById('j-'+k).value=v)");
@@ -74,7 +74,7 @@ public final class GuidaSmoke extends Instrumentation {
                 check("Android KeyStore save and read","JSON.parse(GuidaAndroid.getJourney()).s.done[1] && !GuidaAndroid.getProgress().includes('Milano')");
                 tap("journey:to-docs");tap("journey:doc-permit");tap("journey:lang-1");
                 check("documents","document.body.innerText.includes('Permesso o carta') && JSON.parse(GuidaAndroid.getJourney()).s.docs.permit");
-                tap("journey:to-form");check("form","document.getElementById('j-f-office').value==='MILANO'");
+                tap("journey:to-form");check("form","!!document.querySelector('.journey a[href*=TT2112]') && !document.getElementById('j-f-office')");
                 tap("journey:to-docs");tap("journey:home");
                 for(String screen:new String[]{"pay","services","driving","costs","help"}) {
                     tap("journey:to-"+screen);check("responsive "+screen,"document.querySelector('.jc') && document.documentElement.scrollWidth <= innerWidth+1");tap("journey:home"); }
@@ -83,7 +83,7 @@ public final class GuidaSmoke extends Instrumentation {
                 tap("nav:5");
                 check("vault retained","JSON.parse(GuidaAndroid.getJourney()).s.docs.permit && document.querySelector('.jhero').innerText.includes('Milano')");
                 tap("journey:to-info");tap("journey:erase");tap("journey:confirm");
-                check("separate local deletion","GuidaAndroid.getJourney()==='' && S.stars['18924']");
+                check("separate local deletion","GuidaAndroid.getJourney()==='' && S.stars['80004']");
             } else if ("visuals".equals(phase)) {
                 tap("nav:1"); tap("learnTab:0");
                 check("diagram gallery","document.querySelectorAll('.vx-pick').length===6");
@@ -135,7 +135,7 @@ public final class GuidaSmoke extends Instrumentation {
                 tap("vidDone");
                 check("return to course", "guidaBack() && currentCue===0 && S.video.watched[1] && S.video.opened[1]===2 && document.querySelector('#cinema').hidden");
             } else if ("restore".equals(phase)) {
-                check("restored attempt after process restart", "document.querySelector('#feedback') && S.scores['18924'].seen===1 && S.stars['18924']");
+                check("restored attempt after process restart", "document.querySelector('#feedback') && S.scores['80004'].seen===1 && S.stars['80004']");
                 tap("nav:3"); tap("begin");
                 check("fresh timed mock in Italian","S.exam.ids.length===30 && document.querySelector('#timer') && !document.querySelector('.english')");
                 tap("flag");tap("examAnswer:1");tap("examGo:1");
@@ -143,24 +143,22 @@ public final class GuidaSmoke extends Instrumentation {
             } else if ("exam".equals(phase)) {
                 check("restored timed mock","S.exam && S.exam.i===1 && Object.keys(S.exam.flags).length===1 && Object.keys(S.exam.answers).length===1");
                 tap("submit");tap("finish");
-                check("exam scoring and daily activity", "!S.exam && S.history[0].ids.length===30 && Object.keys(S.scores).length===2");
+                check("exam scoring and daily activity", "!S.exam && S.history[0].ids.length===30 && S.scores[S.history[0].ids[0]].seen>=1");
                 tap("nav:0"); tap("settings");
                 check("native backup actions", "document.querySelector('#modal [data-act=export]') && document.querySelector('#modal [data-act=importBackup]')");
                 check("Android back closes dialog", "guidaBack()===true && !document.querySelector('#modal').open");
-            } else {
-                check("fresh test device", "Object.keys(S.scores).length===0 && S.round.ids[0]==='18924'");
-                check("two languages and sign", "document.querySelector('.italian') && document.querySelector('.english') && document.querySelector('.art img')");
+            } else if ("smoke".equals(phase)) {
+                check("fresh test device", "Object.keys(S.scores).length===0 && S.round.ids[0]==='80004'");
+                check("two languages and sign", "document.querySelector('.italian') && document.querySelector('.english') && document.querySelector('.art img, .art svg')");
                 check("mobile layout", "document.documentElement.scrollWidth <= innerWidth+1");
-                tap("bookmark:18924");tap("answer:1");
-                check("real answer stored", "document.querySelector('#feedback') && JSON.parse(GuidaAndroid.getProgress()).scores['18924'].correct===1");
-                tap("drillQuestion:18924");
-                check("guided drills", "training && page===2 && document.querySelector('.choose-meaning') && document.documentElement.scrollWidth <= innerWidth+1");
-                tap("drillHint");tap("drillSkip");
-                check("drill persisted", "JSON.parse(GuidaAndroid.getProgress()).course.results[0].help && S.lex[courseCard().id].tries===1");
-                check("return from drill", "guidaBack() && page===0 && !training && document.querySelector('#feedback')");
-                tap("rule:18924");check("paired lesson","document.querySelector('.reader .paragraph p[lang=it]') && document.querySelector('.reader .paragraph p + p')");
+                tap("bookmark:80004");tap("answer:1");
+                check("real answer stored", "document.querySelector('#feedback') && JSON.parse(GuidaAndroid.getProgress()).scores['80004'].correct===1");
+                check("bilingual feedback","document.querySelector('#feedback [lang=it]') && document.querySelector('#feedback .reason')");
+                tap("rule:80004");check("paired lesson","document.querySelector('.reader .paragraph p[lang=it]') && document.querySelector('.reader .paragraph p + p')");
                 check("custom back action", "guidaBack() && topicId===-1");
                 tap("nav:0");
+            } else {
+                throw new IllegalArgumentException("Invalid phase");
             }
             result.putString("stream","Guida "+phase+" PASS");
             Log.i("GuidaSmoke","ALL PASSED " + phase);
