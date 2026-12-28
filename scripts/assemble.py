@@ -48,7 +48,7 @@ def assemble(private=None,clients_only=False):
   if not private:
    lines=(dest/'app.js').read_text().splitlines()
    lines=[' <p>Guida Community · Independent bilingual exercises. These are practice questions, not official exam items. Esercizi bilingui indipendenti. Consulta il Portale per i quesiti ministeriali.</p>' if '<p>The 7,020' in l else l for l in lines]
-   (dest/'app.js').write_text('\n'.join(lines).replace('Italian A/B theory list · September 2026','Guida Community · Practice / Esercizio').replace("The complete Android source accompanies the installer in Guida-Android-Source.zip.","Source is available on the same release page as this APK.")+'\n')
+   (dest/'app.js').write_text('\n'.join(lines).replace('Italian A/B theory list · September 2026','Guida Community · Practice / Esercizio').replace("The complete Android source accompanies the installer in Guida-Android-Source.zip.","<a href='https://github.com/kumarpawar1/guida/releases' rel='noopener'>Download source · Codice sorgente</a>")+'\n')
    p=dest/'practice.js'
    page=p.read_text()
    pos=page.index("$('#app').innerHTML=")

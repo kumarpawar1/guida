@@ -12,7 +12,7 @@ function settings(){
  <p class="muted small">Enhanced figures include study redraws. Tap to zoom or compare with the original. Timed exams always use the originals on white.</p>
  <h3 class="spaced">Progress & backups</h3><p class="muted">Your progress stays on this device. To move it from the web app, choose Export there and import the JSON file here. You can also import question history from a PhysyApps .patente file.</p>
  <div class="buttons">${btn('export',icon('download',17)+'Export','outline')}${btn('importBackup',icon('upload',17)+'Import','outline')}</div>
- <p class="muted small">Guida for Android · Version 4.0.0<br>For pronunciation, install an offline Italian voice in Android’s text-to-speech settings.</p>
+ <p class="muted small">Guida for Android · Version 4.1.0<br>For pronunciation, install an offline Italian voice in Android’s text-to-speech settings.</p>
  ${btn('about','About Guida & sources'+icon('chevron-right',17),'list-btn')}`)
 }
 function about(){

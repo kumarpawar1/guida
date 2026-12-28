@@ -29,6 +29,11 @@ for src in j['sources'].values():assert urlparse(src['url']).scheme=='https',src
 assert len({f['id'] for f in j['fees']})==len(j['fees'])
 assert (root/'mcp/src/flow.js').read_bytes()==(w/'flow.js').read_bytes()
 assert (root/'mcp/data/journey.json').read_bytes()==(a/'data/journey.json').read_bytes()
+for filename in ('app.js','videos.js','practice.js'):
+ assert data('edition')['version'] in (a/filename).read_text(), 'Inconsistent Android version in '+filename
+if '--public' in sys.argv:
+ for client in (a,w):
+  assert 'github.com/kumarpawar1/guida' in (client/'app.js').read_text()
 fig=data('figures')
 ids=set();study=data('study')
 for group in data('bank'):

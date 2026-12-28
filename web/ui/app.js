@@ -17,6 +17,7 @@ function settings(){
 }
 function about(){
  modal('About Guida',`<h3>Patente B · English & Italian</h3>
+ <p><a href="https://github.com/kumarpawar1/guida" target="_blank" rel="noopener">Guida on GitHub · Codice sorgente</a></p>
  <p>Guida is an independent study app adapted from <a target="_blank" rel="noopener" href="${SOURCE}">Patente B for Americans</a> by Philip J. Grandinetti and PhysyApps. Adapted 26 December 2026 with a new interface, bilingual drills and adaptive review using FSRS-7.</p>
  <p>The 7,020 Italian questions and keys were checked against the September 2026 A/B list from the <a target="_blank" rel="noopener" href="${PORTAL}">Italian Ministry of Infrastructure and Transport</a>. English translations, explanations and study guidance use AI-assisted material. They can contain mistakes. Follow the official Italian text and your instructor’s guidance.</p>
  <p>Guida Web 4.1.0 · Milan pilot. My licence helps you prepare your own application. Confirm appointments, eligibility, certificates and results with the appropriate office or practitioner. Review current official requirements before acting.</p>

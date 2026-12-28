@@ -75,7 +75,7 @@ public final class GuidaSmoke extends Instrumentation {
                 tap("journey:to-docs");tap("journey:doc-permit");tap("journey:lang-1");
                 check("documents","document.body.innerText.includes('Permesso o carta') && JSON.parse(GuidaAndroid.getJourney()).s.docs.permit");
                 tap("journey:to-form");check("form","!!document.querySelector('.journey a[href*=TT2112]') && !document.getElementById('j-f-office')");
-                tap("journey:to-docs");tap("journey:home");
+                tap("journey:back");tap("journey:home");
                 for(String screen:new String[]{"pay","services","driving","costs","help"}) {
                     tap("journey:to-"+screen);check("responsive "+screen,"document.querySelector('.jc') && document.documentElement.scrollWidth <= innerWidth+1");tap("journey:home"); }
                 tap("journey:lang-0");tap("nav:0");

@@ -11,6 +11,8 @@ def read(f):return (dist/f).read_text(encoding="utf-8")
 def js_safe(s):return re.sub('</script',r'<\\/script',s,flags=re.I)
 def page():
  html=read('index.html').replace('<script src="pwa.js"></script>','').replace('<link rel="apple-touch-icon" href="assets/icon-192.png">','').replace('<link rel="manifest" href="manifest.webmanifest">','')
+ # The standalone ZIP inlines its scripts and never runs a service worker.
+ html=re.sub(r'<meta http-equiv="Content-Security-Policy" content="[^"]+">', '', html)
  html=html.replace('<link rel="stylesheet" href="styles.css">','<style>'+read('styles.css')+'\n'+read('videos.css')+'\n'+read('atlas.css')+'\n'+read('journey.css')+'</style>')
  html=html.replace('<link rel="stylesheet" href="videos.css">','')
  html=html.replace('<link rel="stylesheet" href="atlas.css">','')
