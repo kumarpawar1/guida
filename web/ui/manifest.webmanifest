@@ -1,0 +1,46 @@
+{
+  "name": "Guida · Patente B",
+  "short_name": "Guida",
+  "lang": "en",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f4f7f8",
+  "theme_color": "#087d68",
+  "icons": [
+    {
+      "src": "assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "assets/maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "My licence · La mia patente",
+      "short_name": "My licence",
+      "url": "./#licence"
+    },
+    {
+      "name": "Documents · Documenti",
+      "short_name": "Documents",
+      "url": "./#licence/docs"
+    }
+  ],
+  "id": "./",
+  "scope": "./",
+  "categories": [
+    "education",
+    "utilities"
+  ],
+  "description": "Study in Italian and English. Prepare your private licence application in Milan."
+}

@@ -1,0 +1,11 @@
+# Security and privacy
+
+For a security defect, use GitHub's private security reporting on the repository Security tab when enabled. Otherwise ask a maintainer for a private channel without posting sensitive details. Include the release, platform and a minimal synthetic example. Maintainers should acknowledge privately, assess affected releases, prepare a patch and disclose after users have a fix. The maintained line is Community 4.1.x.
+
+The app has no user account service. Android uses private app storage, Keystore-backed licence encryption and no requested network permission. Study history is local. Web study history is in localStorage. The optional saved licence plan uses IndexedDB with an AES-GCM key managed in that browser. Anyone with access to that browser profile may be able to open the plan. A shared device should use visit-only mode. There is no key recovery service. A browser-origin compromise can still read open records. Never host an untrusted preview on the same origin as a learner's site.
+
+The service worker handles a fixed static allowlist. It does not record form fields, third-party URLs or response history. No learning telemetry, government authentication or central personal database is required. Third-party sites, speech engines and YouTube have their own policies. Static hosting and proxies can process IP addresses and request metadata. Operators must review notices, processor terms, legal basis, retention and any additional obligations for their deployment. No legal compliance certification is claimed.
+
+Use Study settings to export or restore learning progress. The licence PDF is a readable export and can contain private information. Erase licence data through Data & privacy. Delete saved files, calendar entries and exported PDFs separately. Clear the browser's site data or the app's local storage to erase all local records after making any desired backup.
+
+Keep service accounts minimal. Use a separate production signing identity with an encrypted offline recovery copy. Keep CI secrets scoped to a protected environment, disable on forks, rotate credentials on suspected exposure and review account audit logs. Never upload keystores or unredacted logs. Protect the optional HTTP server behind TLS and authenticated access. Use stdio for local single-user operation.

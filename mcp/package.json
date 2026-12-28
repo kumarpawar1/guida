@@ -1,0 +1,25 @@
+{
+  "name": "guida-patente-b-mcp",
+  "version": "1.1.0",
+  "private": true,
+  "description": "Milan private licence guidance and study. Read-only Italian and English Patente B tutor for MCP clients",
+  "license": "AGPL-3.0-or-later",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node src/server.cjs --stdio",
+    "http": "node src/server.cjs --http",
+    "test": "node --test tests/*.test.cjs",
+    "build": "node tools/build.cjs && node tools/preview.cjs",
+    "prepare:data": "node tools/prepare.cjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.3",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "sharp": "0.35.6"
+  }
+}

@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guida · Patente B</title>
+<style>
+*{box-sizing:border-box} [hidden]{display:none!important}
+:root{color-scheme:light dark;--paper:#fff;--ink:#122f38;--quiet:#4c6570;--accent:#087663;--soft:#ecf7f3;--rule:#d8e6e3;--warn:#923714;--pale:#fff2e9;--cta:#076857;--back:#ecf3f0}
+@media(prefers-color-scheme:dark){:root{--paper:#142528;--ink:#eff8f6;--quiet:#b6c8c8;--accent:#80e1ca;--soft:#1a3e39;--rule:#375657;--warn:#ffb587;--pale:#442e25;--back:#0c1a1b;--cta:#127665}}
+body{margin:0;font:15px/1.48 system-ui,-apple-system,'Segoe UI',sans-serif;color:var(--ink);background:var(--paper)}
+main{padding:clamp(14px,4.2vw,24px);max-width:680px;margin:auto}
+header,.brand,.split,footer{display:flex;align-items:center;gap:9px}
+header,.split{justify-content:space-between}
+.brand{font-size:20px;letter-spacing:-.7px;font-weight:790}
+svg{display:block;flex-shrink:0}
+header span,#count,#status,#exam{color:var(--quiet);font-size:13px;font-variant-numeric:tabular-nums}
+header span{font-size:12px;letter-spacing:.03em;font-weight:550;border-left:1px solid var(--rule);padding-left:10px}
+#category{border-top:1px solid var(--rule);padding-top:14px;margin:14px 0 0;font-size:13px;font-weight:650;color:var(--accent)}
+figure{margin:13px 0 4px;display:grid;place-items:center;min-height:96px;padding:8px;border-radius:14px;background:white;border:1px solid var(--rule);overflow:hidden}
+img{max-width:100%;max-height:182px;display:block;object-fit:contain}
+h1{font-size:clamp(19px,4vw,23px);line-height:1.32;letter-spacing:-.45px;margin:14px 0 8px;font-weight:690}
+p{margin:9px 0}
+#english,#enwhy{color:var(--quiet)}
+button{cursor:pointer;border:1px solid var(--rule);font:inherit;font-weight:640;color:var(--ink);background:var(--paper);border-radius:13px;padding:12px 10px;display:flex;align-items:center;justify-content:center;gap:7px;min-height:46px}
+button:focus-visible{outline:3px solid #3195cc;outline-offset:3px}
+button:hover{background:var(--soft);border-color:var(--accent)}
+button:disabled{opacity:.6;cursor:wait}
+#translation{color:var(--accent);border:0;min-height:34px;padding:4px 0;font-size:14px;background:transparent}
+#translation:hover{text-decoration:underline}
+#actions{margin-top:14px;display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+#actions button{font-size:17px;border-color:var(--accent);color:var(--accent)}
+#actions small{color:var(--quiet);font-size:14px;font-weight:450}
+#result{border-top:1px solid var(--rule);margin-top:15px;padding-top:14px}
+#verdict{padding:9px 12px;border-radius:10px;font-weight:660;background:var(--soft);color:var(--accent)}
+#verdict.miss{background:var(--pale);color:var(--warn)}
+footer{margin-top:15px;flex-wrap:wrap}
+footer button{flex:1 1 124px;font-size:14px;white-space:nowrap}
+#next{background:var(--cta);color:white;border-color:transparent}
+#next:hover{filter:brightness(1.1)}
+#video{color:var(--accent)}
+#status:empty{display:none}
+#link{overflow-wrap:anywhere;user-select:all;color:var(--accent);font-size:13px}
+#preview{font-size:12px;background:var(--soft);color:var(--accent);text-align:center;padding:6px;border-radius:8px;margin:0 0 12px;font-weight:600}
+body.demo{background:var(--back);padding:clamp(8px,3vw,24px)}
+.demo main{max-width:520px;background:var(--paper);border-radius:20px;border:1px solid var(--rule);box-shadow:0 10px 24px #102e3510}
+details{margin-top:18px;font-size:12px;color:var(--quiet);white-space:pre-wrap;overflow-wrap:anywhere}
+summary{cursor:pointer}
+</style>
+</head>
+<body>
+<main>
+<div id="preview" hidden></div>
+<header><div class="brand"><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#087965"/><path d="M5 25Q12 17 12 7H14Q14 15 10 25ZM27 25Q20 17 20 7H18Q18 15 22 25Z" fill="#fff"/><path d="M16 8V13M16 17V24" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg>Guida<span>Patente B</span></div><div id="count"></div></header>
+<section id="quiz" hidden>
+<p id="category" lang="it"></p>
+<figure id="art" hidden><img id="image" alt="Guida question figure"></figure>
+<h1 id="statement" tabindex="-1" lang="it"></h1>
+<p id="english" hidden></p>
+<button type="button" id="translation">Show English</button>
+<p id="exam" hidden>Reply V or F in the chat. The paper is marked at the end.</p>
+<div id="actions"><button type="button" id="true"><span lang="it">Vero</span> <small>True</small></button><button type="button" id="false"><span lang="it">Falso</span> <small>False</small></button></div>
+<section id="result" aria-live="polite" hidden>
+<div id="verdict" tabindex="-1"></div>
+<p id="itwhy" lang="it"></p><p id="enwhy"></p>
+<footer><button type="button" id="video"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2L14 8 4 14Z" fill="currentColor"/></svg><span id="time">Lesson</span></button><button type="button" id="next">Next question →</button></footer>
+<p id="link" hidden></p>
+</section>
+</section>
+<p id="status" role="status">Loading the question…</p>
+<!--DEMO-CREDITS-->
+</main>
+<script>
+'use strict';
+const demo=null; // DEMO-DATA
+const $=id=>document.getElementById(id);
+let question,filters={},seen=[],busy=false,graded=false,clip,sequence=0,cardNumber=0,score=0,previewIndex=0;
+const pending=new Map();
+const report=message=>{$('status').textContent=message};
+const send=payload=>parent.postMessage({jsonrpc:'2.0',...payload},'*');
+function rpc(method,params){
+ return new Promise((resolve,reject)=>{
+  const id=++sequence;
+  const timer=setTimeout(()=>{pending.delete(id);reject(Error('The app did not respond. Continue in chat.'))},14000);
+  pending.set(id,message=>{
+   clearTimeout(timer);
+   if(message.error||message.result?.isError){
+    const reason=message.result?.content?.find(c=>c.type==='text')?.text;
+    reject(Error(reason||'This action is unavailable here. Continue in chat.'));
+   }else resolve(message.result);
+  });
+  send({method,id,params});
+ })
+}
+function tool(name,args){
+ if(demo){
+  const entry=demo[previewIndex];
+  if(name==='check_answer')return {structuredContent:{...entry.grade,submitted:args.answer,correct:args.answer===entry.grade.answer}};
+  if(args.question_id)return {structuredContent:{...entry.question.structuredContent,en:entry.grade.en}};
+  previewIndex=(previewIndex+1)%demo.length;
+  return demo[previewIndex].question
+ }
+ return rpc('tools/call',{name,arguments:args})
+}
+function disable(v){
+ busy=v;
+ for(const btn of document.querySelectorAll('button'))btn.disabled=v
+}
+async function run(action){
+ if(busy)return;
+ disable(true);report('');
+ try{await action()}catch(error){report(error.message||'Continue in chat.')}finally{disable(false)}
+}
+function draw(response,initial=false){
+ const q=response?.structuredContent;
+ if(!q||!q.question_id||!q.it){report(response?.content?.[0]?.text||'Please ask Guida for a new question.');return}
+ if(initial&&q.question_id===question?.question_id)return;
+ const png=response.content?.find(c=>c.type==='image'&&c.mimeType==='image/png');
+ if(q.figure_id&&!png){report('This question needs a picture. Ask for the illustration in chat.');return}
+ question=q;graded=false;cardNumber++;
+ if(initial){filters=response._meta?.guida?.filters||{mode:q.mode};seen=response._meta?.guida?.exclude_ids||[]}
+ seen=[...new Set([...seen,q.question_id])].slice(-100);
+ const exam=q.mode==='exam';
+ $('art').hidden=!png;
+ if(png){
+  $('image').alt='Guida figure for question '+q.question_id;
+  $('image').src='data:image/png;base64,'+png.data;
+ }else $('image').removeAttribute('src');
+ $('count').textContent='#'+q.question_id;
+ $('category').textContent=q.topic?.it||'Simulazione d’esame';
+ $('statement').textContent=q.it;$('english').textContent=q.en||'';
+ $('english').hidden=!q.en;$('translation').hidden=exam||!!q.en;
+ $('result').hidden=true;$('actions').hidden=exam;$('exam').hidden=!exam;
+ $('link').hidden=true;$('quiz').hidden=false;report('');
+ if(demo)$('preview').textContent='Practice preview  ·  '+(previewIndex+1)+' of '+demo.length+'  ·  '+score+' correct';
+ if(!initial)$('statement').focus({preventScroll:true});
+}
+$('image').onerror=()=>{report('Picture unavailable. Ask Guida to show it in chat.');$('actions').hidden=true};
+$('translation').onclick=()=>run(async()=>{
+ const r=await tool('get_question',{question_id:question.question_id,mode:'bilingual'});
+ if(r?.structuredContent?.question_id!==question.question_id||!r.structuredContent.en)throw Error('Ask for the English translation in chat.');
+ $('english').textContent=r.structuredContent.en;$('english').hidden=false;$('translation').hidden=true;
+});
+function check(answer){
+ if(graded||question?.mode==='exam')return;
+ run(async()=>{
+  const r=(await tool('check_answer',{question_id:question.question_id,answer})).structuredContent;
+  if(!r||r.question_id!==question.question_id||r.submitted!==answer)throw Error('Try answering in chat.');
+  graded=true;$('translation').hidden=true;$('actions').hidden=true;
+  $('english').textContent=r.en;$('english').hidden=false;
+  $('verdict').textContent=r.correct?'Correct  ·  '+r.answer:'You chose '+answer+'  ·  Answer: '+r.answer;
+  $('verdict').className=r.correct?'':'miss';
+  $('itwhy').textContent=r.explanation_it;$('enwhy').textContent=r.explanation_en;
+  clip=r.video?.url;
+  $('video').hidden=!/^https:\/\/www\.youtube\.com\/watch\?v=[a-zA-Z0-9_-]{11}(&t=\d+s)?$/.test(clip);
+  $('time').textContent='Video · '+r.video?.time;
+  $('result').hidden=false;
+  $('verdict').focus({preventScroll:true});
+  if(r.correct)score++;
+  if(demo){
+   $('preview').textContent='Practice preview  ·  '+(previewIndex+1)+' of '+demo.length+'  ·  '+score+' correct';
+   $('next').textContent=previewIndex===demo.length-1?'Practise again ↻':'Next question →';
+  }
+ })
+}
+$('true').onclick=()=>check('VERO');$('false').onclick=()=>check('FALSO');
+$('next').onclick=()=>run(async()=>{
+ if(demo&&previewIndex===demo.length-1)score=0;
+ const r=await tool('get_question',{...filters,exclude_ids:seen});
+ draw(r);
+ if(demo)window.scrollTo(0,0);
+});
+$('video').onclick=()=>run(async()=>{
+ if(!clip||$('video').hidden)return;
+ if(demo){window.open(clip,'_blank','noopener,noreferrer');return}
+ try{const r=await rpc('ui/open-link',{url:clip});if(r?.isError)throw Error('Unable to open link.')}
+ catch{$('link').textContent=clip;$('link').hidden=false;report('Copy the link to open this chapter in YouTube.')}
+});
+if(demo){
+ document.body.classList.add('demo');$('preview').hidden=false;draw(demo[0].question,true);
+}else if(parent===window){report('Open Guida in an MCP client to practise.')}
+else{
+ window.addEventListener('message',event=>{
+  if(event.source!==parent||event.data?.jsonrpc!=='2.0')return;
+  const {method,id,params}=event.data;
+  if(method==='ui/notifications/tool-result'){if(!busy)draw(params,true);return}
+  if(method==='ui/notifications/tool-input'){const {question_id,exclude_ids=[],...rest}=params.arguments||{};filters=rest;seen=exclude_ids;return}
+  if(method==='ping'||method==='ui/resource-teardown'){send({id,result:{}});return}
+  if(!method&&pending.has(id)){pending.get(id)(event.data);pending.delete(id)}
+ });
+ rpc('ui/initialize',{appInfo:{name:'Guida',version:'1.0.0'},appCapabilities:{},protocolVersion:'2026-01-26'}).then(()=>{
+  send({method:'ui/notifications/initialized',params:{}});
+  new ResizeObserver(()=>send({method:'ui/notifications/size-changed',params:{height:Math.ceil(document.querySelector('main').getBoundingClientRect().height)}})).observe(document.querySelector('main'))
+ }).catch(e=>report(e.message));
+}
+</script>
+</body></html>

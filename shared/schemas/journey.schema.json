@@ -1,0 +1,14 @@
+{
+ "$schema":"https://json-schema.org/draft/2020-12/schema",
+ "title":"Public administrative information",
+ "$defs":{"pair":{"type":"array","minItems":2,"maxItems":2,"items":{"type":"string","minLength":1}}},
+ "type":"object","required":["schema","version","verified","limits","steps","items","sources","fees","regimes","offices"],
+ "properties":{
+  "schema":{"const":1},"verified":{"type":"string","format":"date"},"reviewAfter":{"type":"string","format":"date"},
+  "fees":{"type":"array","items":{"type":"object","required":["id","cents","label"],"properties":{"cents":{"type":"integer","minimum":0},"label":{"$ref":"#/$defs/pair"}}}},
+  "steps":{"type":"array","minItems":19,"items":{
+   "type":"object","required":["id","title","instructions","after","documents","sources","status","effective","checked","legal","jurisdiction","category"],
+   "properties":{"id":{"type":"integer","minimum":1},"title":{"$ref":"#/$defs/pair"},"instructions":{"type":"array","items":{"$ref":"#/$defs/pair"}},"checked":{"type":"string","format":"date"}}
+  }}
+ }
+}

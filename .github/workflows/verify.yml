@@ -1,0 +1,113 @@
+name: Check and build Guida
+on:
+  pull_request:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: verify-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  web:
+    name: Course, web and MCP
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - run: |
+          python -m pip install -r tests/requirements.txt
+          python -m playwright install --with-deps chromium --only-shell
+          python tests/safety.py --index
+          python scripts/assemble.py
+          bash scripts/build-web.sh
+          python tests/check.py --public
+          python tests/browser.py
+      - run: |
+          npm ci --prefix mcp --ignore-scripts --no-audit --no-fund
+          npm audit --prefix mcp --audit-level=moderate
+          npm run prepare:data --prefix mcp
+          npm run build --prefix mcp
+          npm test --prefix mcp
+          python scripts/distribution.py
+          (cd out && sha256sum Guida* sbom* >SHA256SUMS)
+      - name: Save review build
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: web-and-mcp
+          path: out/
+          if-no-files-found: error
+          retention-days: 3
+      - name: Prepare Pages
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: web/dist
+      - name: Stage an isolated preview
+        if: github.event_name == 'pull_request'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: preview-${{ github.event.pull_request.number }}
+          path: web/dist
+          if-no-files-found: error
+          retention-days: 2
+  android:
+    name: Android checks and packages
+    runs-on: ubuntu-latest
+    timeout-minutes: 24
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Use pinned Gradle and SDK
+        env:
+          GRADLE_BASE: ${{ runner.temp }}/gradle
+        run: bash scripts/sdk.sh
+      - run: |
+          python3 scripts/assemble.py
+          bash scripts/test-android.sh
+          mkdir -p out
+          cp android/app/build/outputs/apk/debug/app-debug.apk out/Guida-Community-debug.apk
+          cp android/app/build/outputs/apk/release/app-release-unsigned.apk out/Guida-unsigned.apk
+          cp android/app/build/outputs/bundle/release/app-release.aab out/Guida-unsigned.aab
+          (cd out && sha256sum * >SHA256SUMS)
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: android-test
+          path: out/
+          if-no-files-found: error
+          retention-days: 3
+  pages:
+    name: Publish reviewed main
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.GUIDA_PAGES == 'enabled'
+    needs: [web, android]
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

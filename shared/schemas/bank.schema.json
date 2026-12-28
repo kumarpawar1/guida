@@ -1,0 +1,17 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "Guida bilingual card groups",
+ "type": "array", "minItems": 25,
+ "items": {
+   "type":"object","required":["id","topic","image","statements"],
+   "properties":{
+     "id":{"type":"integer"},"topic":{"type":"string","minLength":1},"image":{"type":["string","null"]},
+     "statements":{"type":"array","minItems":1,"items":{
+       "type":"object","required":["number","italian_text","english_translation","answer","explanation","explanation_it"],
+       "properties":{"number":{"type":"string","pattern":"^[0-9]{5}$"},"answer":{"enum":["VERO","FALSO"]},
+       "italian_text":{"type":"string","minLength":2},"english_translation":{"type":"string","minLength":2},
+       "explanation":{"type":"string","minLength":2},"explanation_it":{"type":"string","minLength":2}}
+     }}
+   }
+ }
+}

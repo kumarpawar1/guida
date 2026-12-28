@@ -1,0 +1,42 @@
+{
+  "name": "Guida • Android + web + MCP",
+  "build": {
+    "dockerfile": "Dockerfile",
+    "context": ".."
+  },
+  "remoteUser": "vscode",
+  "features": {
+    "ghcr.io/devcontainers/features/node:1": {
+      "version": "24"
+    }
+  },
+  "forwardPorts": [
+    4173
+  ],
+  "portsAttributes": {
+    "4173": {
+      "label": "Guida · preview",
+      "visibility": "private",
+      "onAutoForward": "notify"
+    }
+  },
+  "postCreateCommand": "bash scripts/bootstrap.sh",
+  "postStartCommand": "bash scripts/start-preview.sh",
+  "customizations": {
+    "vscode": {
+      "settings": {
+        "editor.formatOnSave": false,
+        "files.eol": "\n",
+        "files.exclude": {
+          "**/.gradle": true
+        }
+      },
+      "extensions": [
+        "redhat.java",
+        "vscjava.vscode-gradle",
+        "esbenp.prettier-vscode",
+        "github.vscode-github-actions"
+      ]
+    }
+  }
+}

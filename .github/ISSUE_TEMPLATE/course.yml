@@ -1,0 +1,23 @@
+name: Lesson or translation
+description: Suggest a bilingual correction with reliable evidence
+body:
+  - type: input
+    id: location
+    attributes:
+      label: Screen, topic or anonymous question ID
+    validations:
+      required: true
+  - type: textarea
+    id: change
+    attributes:
+      label: Proposed Italian and English wording
+      description: Explain any difference in obligation, exception or meaning.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Sources and reuse terms
+      description: Give the official URL, date, author and licence. Never attach personal records.
+    validations:
+      required: true

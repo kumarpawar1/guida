@@ -1,0 +1,32 @@
+/* Static course assets only. Scope-specific keys allow more than one project on Pages. */
+'use strict';
+const base=self.registration.scope;
+const prefix='guida-4:'+new URL(base).pathname+':';
+const version=prefix+'__VERSION__';
+const files=__FILES__;
+const keys=new Set(files.map(x=>new URL(x,base).href));
+self.addEventListener('install',event=>event.waitUntil((async()=>{
+ const bucket=await caches.open(version);
+ try{
+  for(let i=0;i<files.length;i+=6)await Promise.all(files.slice(i,i+6).map(async name=>{
+   const url=new URL(name,base);
+   const response=await fetch(url,{cache:'reload',redirect:'error',credentials:'same-origin'});
+   if(!response.ok||response.type!=='basic'||(name!=='index.html'&&/text\/html/i.test(response.headers.get('content-type')||'')))throw new Error('Offline asset unavailable: '+name);
+   await bucket.put(url,response)
+  }))
+ }catch(error){await caches.delete(version);throw error}
+})()));
+self.addEventListener('message',e=>{if(e.data==='APPLY')e.waitUntil(self.skipWaiting())});
+self.addEventListener('activate',e=>e.waitUntil((async()=>{
+ for(const key of await caches.keys())if(key.startsWith(prefix)&&key!==version)await caches.delete(key);
+ await self.clients.claim()
+})()));
+self.addEventListener('fetch',event=>{
+ const req=event.request,u=new URL(req.url);
+ if(req.method!=='GET'||u.origin!==self.location.origin||req.headers.has('authorization')||req.headers.has('range'))return;
+ if(req.mode==='navigate'&&(u.pathname===new URL(base).pathname||u.pathname===new URL('index.html',base).pathname)){
+  u.href=new URL('index.html',base).href
+ }
+ if(!keys.has(u.href))return;
+ event.respondWith(caches.open(version).then(bucket=>bucket.match(u.href)).then(res=>res||fetch(req)))
+});

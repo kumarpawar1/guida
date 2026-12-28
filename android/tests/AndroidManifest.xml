@@ -1,0 +1,4 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="org.guida.patenteb.tests">
+    <application android:label="Guida smoke tests" android:allowBackup="false" />
+    <instrumentation android:name="org.guida.patenteb.tests.GuidaSmoke" android:targetPackage="org.guida.patenteb.community" />
+</manifest>

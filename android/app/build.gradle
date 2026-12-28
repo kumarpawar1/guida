@@ -1,0 +1,29 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'org.guida.patenteb'
+    compileSdk 36
+    buildToolsVersion '36.0.0'
+    defaultConfig {
+        applicationId 'org.guida.patenteb.community'
+        minSdk 28
+        targetSdk 36
+        versionCode 9
+        versionName '4.1.0'
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+    buildTypes { release { minifyEnabled false } }
+}
+
+
+dependencies { testImplementation 'junit:junit:4.13.2' }
+tasks.register('verifyGuidaResources') {
+    doLast {
+        if (!file('src/main/assets/data/edition.json').exists())
+            throw new GradleException('Run python3 scripts/assemble.py in the repository root before building')
+    }
+}
+tasks.named('preBuild').configure { dependsOn 'verifyGuidaResources' }

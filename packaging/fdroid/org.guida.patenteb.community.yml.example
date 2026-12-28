@@ -1,0 +1,20 @@
+# Draft. Resolve the host, source revision and build environment before submission.
+Categories:
+  - Education
+License: AGPL-3.0-or-later
+SourceCode: https://github.com/OWNER/guida
+IssueTracker: https://github.com/OWNER/guida/issues
+RepoType: git
+Repo: https://github.com/OWNER/guida.git
+AutoName: Guida Community
+Builds:
+  - versionName: 4.1.0
+    versionCode: 9
+    disable: Verify source provenance and reproducible JavaScript inputs first
+    commit: v4.1.0
+    subdir: android
+    gradle:
+      - yes
+    prebuild: cd .. && python3 scripts/assemble.py
+AutoUpdateMode: None
+UpdateCheckMode: None

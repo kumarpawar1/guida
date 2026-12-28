@@ -1,0 +1,73 @@
+name: Prepare signed draft release
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing vX.Y.Z tag at the approved main commit
+        required: true
+        type: string
+permissions:
+  contents: read
+concurrency: release-signing
+jobs:
+  sign:
+    if: github.ref == 'refs/heads/main' && vars.GUIDA_RELEASE == 'enabled'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    environment: release
+    permissions:
+      contents: write
+      actions: read
+    env:
+      TAG: ${{ inputs.tag }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Validate release and completed checks
+        run: |
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          test "$(git rev-parse "$TAG^{commit}")" = "$GITHUB_SHA"
+          test "$(gh run list --workflow verify.yml --commit "$GITHUB_SHA" --branch main --event push --limit 1 --json conclusion --jq '.[0].conclusion')" = success
+          grep -Fq "versionName '${TAG#v}'" android/app/build.gradle
+          python3 tests/safety.py --index
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Rebuild community artifacts
+        env:
+          GRADLE_BASE: ${{ runner.temp }}/gradle
+        run: |
+          bash scripts/sdk.sh
+          export PATH="$GRADLE_BASE/gradle-8.13/bin:$PATH"
+          python3 scripts/assemble.py
+          bash scripts/test-android.sh
+      - name: Sign on the temporary runner
+        env:
+          SIGNING_STORE: ${{ secrets.COMMUNITY_KEYSTORE_BASE64 }}
+          SIGNING_ALIAS: ${{ secrets.COMMUNITY_ALIAS }}
+          STORE_PASSWORD: ${{ secrets.COMMUNITY_STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.COMMUNITY_KEY_PASSWORD }}
+          EXPECTED: ${{ vars.COMMUNITY_CERT_SHA256 }}
+        run: |
+          set -euo pipefail
+          umask 077
+          : "${EXPECTED:?Configure the signing fingerprint first}"
+          key="$(mktemp)"
+          trap 'rm -f "$key"' EXIT
+          printf '%s' "$SIGNING_STORE" | base64 --decode > "$key"
+          mkdir -p release
+          apksigner sign --ks "$key" --ks-key-alias "$SIGNING_ALIAS" --ks-pass env:STORE_PASSWORD --key-pass env:KEY_PASSWORD --out release/Guida.apk android/app/build/outputs/apk/release/app-release-unsigned.apk
+          apksigner verify --print-certs release/Guida.apk > "$RUNNER_TEMP/cert"
+          test "$(awk '/certificate SHA-256 digest:/ {print $NF;exit}' "$RUNNER_TEMP/cert")" = "$EXPECTED"
+          zipalign -c -P 16 4 release/Guida.apk
+          jarsigner -keystore "$key" -storepass:env STORE_PASSWORD -keypass:env KEY_PASSWORD -signedjar release/Guida.aab android/app/build/outputs/bundle/release/app-release.aab "$SIGNING_ALIAS"
+          jarsigner -verify release/Guida.aab
+      - name: Save a draft for phone review
+        run: |
+          git archive --format=zip --prefix=guida/ HEAD > release/Guida-source.zip
+          (cd release && sha256sum *.apk *.aab *.zip >SHA256SUMS)
+          gh release create "$TAG" --verify-tag --draft --generate-notes release/Guida.apk release/Guida.aab release/Guida-source.zip release/SHA256SUMS

@@ -1,0 +1,58 @@
+# Guida · Patente B
+
+Study driving theory in English and Italian, prepare for a mock exam and plan an independent licence application in Milan. The native Android app uses Java and a restricted, local WebView. The installable web edition, offline HTML and read-only Model Context Protocol server use the same course inputs.
+
+**Community 4.1.0** includes 50 independent practice questions covering 25 topics, 283 lessons, 6,214 terms, 228 credited vectors, 31 video links and 19 administrative stages. The exercises are study aids. Use the [official question list](https://www.ilportaledellautomobilista.it/web/portale-automobilista/listati-quiz-patenti) for exam preparation. These 50 prompts cannot establish official exam readiness.
+
+**Italiano**. Guida Community offre 50 esercizi originali, lezioni bilingui e il percorso per privatisti a Milano. Apri **My licence → IT → Crea percorso**. Per l’esame consulta anche i quesiti ministeriali. I dati restano sul dispositivo. Verifica scadenze, requisiti e tariffe presso l’ufficio competente. I pagamenti e le prenotazioni si effettuano sui servizi ufficiali.
+
+[Phone guide](docs/PHONE.md) · [Architecture](docs/ARCHITECTURE.md) · [Privacy](SECURITY.md) · [Costs](docs/COSTS.md) · [Verification](docs/QA.md) · [Contributing](CONTRIBUTING.md) · [Attribution](NOTICE.md)
+
+## Browser development
+
+Open the repository in a two-core Codespace using **Code → Codespaces**. The development container prepares the SDK and builds all three clients. Port 4173 serves a private live preview with auto-reload. Use the normal distribution server to test offline installation. Review the [free limits](docs/COSTS.md) before starting a cloud machine.
+
+## Independent build
+
+Clone the project using the HTTPS URL displayed by GitHub under **Code**. Open the root of the checkout. Use Linux x86-64, Python 3.12+, Node 24, npm, JDK 17, Android platform 36, Build Tools 36.0.0, Gradle 8.13 and the Android SDK tools. The included development container specifies these components. There is no Kotlin source or required Kotlin plugin. All following commands run at repository root.
+
+```sh
+python3 -m venv .venv
+. .venv/bin/activate
+pip install -r tests/requirements.txt
+npm ci --prefix mcp --ignore-scripts
+python3 scripts/assemble.py
+bash scripts/build-web.sh
+python3 tests/check.py --public
+python3 scripts/serve.py
+```
+
+Open the [local app](http://127.0.0.1:4173). For web UI development use `python3 scripts/serve.py --watch` instead. Production is a static copy of `web/dist` over HTTPS. See [hosting, signing and rollback](docs/OPERATIONS.md). A fresh assembly replaces generated outputs including the MCP index. Always assemble first.
+
+```sh
+bash scripts/test-android.sh
+npm run prepare:data --prefix mcp
+npm run build --prefix mcp
+npm test --prefix mcp
+python3 scripts/distribution.py
+node mcp/dist/server.cjs --stdio
+```
+
+Gradle places APK and App Bundle artifacts under `android/app/build/outputs`. Use the debug APK on a test device. Production signing is a separate protected procedure. The desktop agent package is generated under `out`. [MCP deployment](mcp/README.md) includes loopback HTTP and Docker.
+
+## Where to edit
+
+| Directory | Role |
+| --- | --- |
+| shared/static, shared/content | Reviewed course inputs, word bank, agent workflow, common UI and scheduling |
+| android, web | Java container and platform-specific UI adapters. Android assets and web/dist are generated. |
+| mcp | Read-only backend, tool descriptors, tests, client examples and build scripts |
+| shared/schemas, tests | Data contracts and integration gates |
+| scripts, .devcontainer, .github | Repeatable assembly, cloud setup, CI and release controls |
+| docs | Operations, privacy boundary, historical migration notes and sources |
+
+Users may supply a compatible personal archive for a local private build. See [isolation rules](docs/OPERATIONS.md). No private pack or external account is needed to compile Community. The original signed app retains a separate ID and storage.
+
+## Licence
+
+The program is licensed under [AGPL-3.0-or-later](LICENSE). Eligible study material is CC BY-SA 4.0. [Third-party notices and limitations](NOTICE.md) apply. Keep all notices and provide complete corresponding source with distributed builds. The project is supplied without warranty.

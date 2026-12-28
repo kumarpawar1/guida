@@ -1,0 +1,8 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "guida-patente-b",
+  "version": "1.1.0",
+  "description": "Milan private licence guidance and study. Study Italian Patente B theory with bilingual explanations, picture questions, timed practice and chapter links.",
+  "author": { "name": "Guida contributors" },
+  "license": "AGPL-3.0-or-later"
+}

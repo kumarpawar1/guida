@@ -1,0 +1,1879 @@
+{
+  "schema": 1,
+  "version": "2026.12.28.1",
+  "verified": "2026-12-28",
+  "reviewAfter": "2027-03-28",
+  "sources": {
+    "mit": {
+      "title": "MIT · Patente B",
+      "url": "https://mit.gov.it/index.php/conseguimento-patente-b",
+      "checked": "2026-12-28"
+    },
+    "docs": {
+      "title": "DGT Nord Ovest · Documenti B",
+      "url": "https://www.dgtno.it/documentazione-esame-patente-b-b1-be/",
+      "checked": "2026-12-28"
+    },
+    "process": {
+      "title": "DGT Nord Ovest · Esami B",
+      "url": "https://www.dgtno.it/conseguimento-della-patente-di-guida-di-categoria-b-b1-be/",
+      "checked": "2026-12-28"
+    },
+    "res": {
+      "title": "MIT · Residenza",
+      "url": "https://mit.gov.it/node/6810",
+      "checked": "2026-12-28"
+    },
+    "foreign": {
+      "title": "MIT · Conversione patente estera",
+      "url": "https://mit.gov.it/index.php/conversione-patente-estera",
+      "checked": "2026-12-28"
+    },
+    "stay": {
+      "title": "MIT · Cittadini extra UE",
+      "url": "https://mit.gov.it/node/2978",
+      "checked": "2026-12-28"
+    },
+    "med": {
+      "title": "MIT · Certificato medico",
+      "url": "https://mit.gov.it/certificato-medico-dematerializzato-per-patenti-di-guida",
+      "checked": "2026-12-28"
+    },
+    "doctor": {
+      "title": "MIT · Medici abilitati",
+      "url": "https://mit.gov.it/node/2795",
+      "checked": "2026-12-28"
+    },
+    "asst": {
+      "title": "ASST Milano · Patenti normali",
+      "url": "https://www.asst-fbf-sacco.it/servizi-territoriali/patenti-normalipatenti-nautiche-14",
+      "checked": "2026-12-28"
+    },
+    "cml": {
+      "title": "DGT · CML Milano",
+      "url": "https://www.dgtno.it/milano-commissioni-mediche-locali/",
+      "checked": "2026-12-28"
+    },
+    "cmlbook": {
+      "title": "ASST · Prenotazione CML",
+      "url": "https://commissionemedicalocale.asst-santipaolocarlo.it/",
+      "checked": "2026-12-28"
+    },
+    "tt": {
+      "title": "TT 2112 · PDF",
+      "url": "https://www.ilportaledellautomobilista.it/documents/56611/128846273/TT2112.pdf/826c655d-eba2-465a-8ab8-c618bddf1d4e",
+      "checked": "2026-12-28"
+    },
+    "address": {
+      "title": "Residenza · DPR 445/2000",
+      "url": "https://www.dgtno.it/wp-content/uploads/2020/04/res46.445.pdf",
+      "checked": "2026-12-28"
+    },
+    "notice": {
+      "title": "Allegato 5 · Informativa ai candidati",
+      "url": "https://www.dgtno.it/wp-content/uploads/2026/09/Allegato-5-Informativa-ai-candidati.pdf",
+      "checked": "2026-12-28"
+    },
+    "audio": {
+      "title": "Lingua e audio · Modulo",
+      "url": "https://www.dgtno.it/wp-content/uploads/2020/04/supportoaudio.pdf",
+      "checked": "2026-12-28"
+    },
+    "dsa": {
+      "title": "DSA · Informativa",
+      "url": "https://www.dgtno.it/wp-content/uploads/2021/09/nota_informativa_PATENTI_E_CQC_2_9_21.pdf",
+      "checked": "2026-12-28"
+    },
+    "pay": {
+      "title": "Portale · PagoPA",
+      "url": "https://www.ilportaledellautomobilista.it/web/portale-automobilista/pagamenti-pagopa",
+      "checked": "2026-12-28"
+    },
+    "payhelp": {
+      "title": "MIT · Guida PagoPA",
+      "url": "https://www.mit.gov.it/guida-pagamenti-pratiche-motorizzazione-con-pagopa",
+      "checked": "2026-12-28"
+    },
+    "office": {
+      "title": "UMC Milano · Prenotazioni",
+      "url": "https://www.dgtno.it/milano-prenotazione-appuntamento-area-patenti/",
+      "checked": "2026-12-28"
+    },
+    "book": {
+      "title": "Portale · Prenotazione UMC",
+      "url": "https://www.ilportaledellautomobilista.it/arpr/spa/",
+      "checked": "2026-12-28"
+    },
+    "contact": {
+      "title": "UMC Milano · Contatti",
+      "url": "https://www.ilportaledellautomobilista.it/gms/organizzazione/59",
+      "checked": "2026-12-28"
+    },
+    "addressMI": {
+      "title": "UMC Milano · Sede",
+      "url": "https://www.ilportaledellautomobilista.it/gms/dovesiamo/59",
+      "checked": "2026-12-28"
+    },
+    "hours": {
+      "title": "UMC Milano · Orari",
+      "url": "https://www.ilportaledellautomobilista.it/gms/orari/59/1097",
+      "checked": "2026-12-28"
+    },
+    "directory": {
+      "title": "Portale · Uffici UMC",
+      "url": "https://www.ilportaledellautomobilista.it/gms/?pp=servizi-online&cp=gsm",
+      "checked": "2026-12-28"
+    },
+    "portal": {
+      "title": "Portale dell’automobilista",
+      "url": "https://www.ilportaledellautomobilista.it/",
+      "checked": "2026-12-28"
+    },
+    "sheet": {
+      "title": "Portale · Scheda esame",
+      "url": "https://www.ilportaledellautomobilista.it/web/portale-automobilista/cittadino-scheda-esame-patente",
+      "checked": "2026-12-28"
+    },
+    "quiz": {
+      "title": "MIT · Circ. 38460/2021",
+      "url": "https://www.mit.gov.it/nfsmitgov/files/media/normativa/2021-12/circolare_protocollo_%2038460_del_14-12-2021.pdf",
+      "checked": "2026-12-28"
+    },
+    "vehicle": {
+      "title": "DGT · Veicoli",
+      "url": "https://www.dgtno.it/veicoli-per-esercitazioni-ed-esami/",
+      "checked": "2026-12-28"
+    },
+    "old": {
+      "title": "MIT · DM 20/04/2012",
+      "url": "https://mit.gov.it/nfsmitgov/files/media/normativa/2024-01/Decreto_Ministeriale_20-04-2012_all_1.pdf",
+      "checked": "2026-12-28"
+    },
+    "six": {
+      "title": "MIT · Programma 2012",
+      "url": "https://mit.gov.it/nfsmitgov/files/media/normativa/2024-01/Decreto_Ministeriale_20-04-2012_all_2.pdf",
+      "checked": "2026-12-28"
+    },
+    "eight": {
+      "title": "MIT · DM 294/2025",
+      "url": "https://mit.gov.it/normativa/decreto-ministeriale-n-294-del-17112025-guide-obbligatorie",
+      "checked": "2026-12-28"
+    },
+    "gazette": {
+      "title": "Gazzetta Ufficiale · 25A06854",
+      "url": "https://www.gazzettaufficiale.it/eli/id/2025/12/23/25A06854/SG",
+      "checked": "2026-12-28"
+    },
+    "a117": {
+      "title": "CdS · art. 117",
+      "url": "https://aci.gov.it/codice-della-strada/art-117/",
+      "checked": "2026-12-28"
+    },
+    "a121": {
+      "title": "CdS · art. 121",
+      "url": "https://aci.gov.it/codice-della-strada/art-121/",
+      "checked": "2026-12-28"
+    },
+    "a122": {
+      "title": "CdS · art. 122",
+      "url": "https://aci.gov.it/codice-della-strada/art-122/",
+      "checked": "2026-12-28"
+    },
+    "a186-bis": {
+      "title": "CdS · art. 186-bis",
+      "url": "https://aci.gov.it/codice-della-strada/art-186-bis/",
+      "checked": "2026-12-28"
+    },
+    "neo": {
+      "title": "Portale · Verifica targa",
+      "url": "https://www.ilportaledellautomobilista.it/web/portale-automobilista/ext/neopatentati",
+      "checked": "2026-12-28"
+    },
+    "law": {
+      "title": "Normattiva · L. 264/1991",
+      "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:legge:1991-08-08;264",
+      "checked": "2026-12-28"
+    },
+    "gdpr": {
+      "title": "EUR-Lex · Reg. UE 2016/679",
+      "url": "https://eur-lex.europa.eu/legal-content/IT/TXT/HTML/?uri=CELEX%3A02016R0679-20160504",
+      "checked": "2026-12-28"
+    },
+    "spa": {
+      "title": "Autoscuola Spagnoletto · Privatisti",
+      "url": "https://www.autoscuolaspagnoletto.it/privatisti/",
+      "checked": "2026-12-28"
+    },
+    "cos": {
+      "title": "COS Milano · Visita",
+      "url": "https://www.cosmilano.it/patenti/visita-medica-per-il-solo-conseguimento-patente/",
+      "checked": "2026-12-28"
+    },
+    "finder": {
+      "title": "Portale · Medici",
+      "url": "https://www.ilportaledellautomobilista.it/web/portale-automobilista/servizi-online-ricerca-medici-certificatori",
+      "checked": "2026-12-28"
+    },
+    "newText": {
+      "title": "DM 294/2025 · PDF",
+      "url": "https://www.mit.gov.it/nfsmitgov/files/media/normativa/2026-01/Decreto%20ministeriale%20n.%20294%20del%2017.11.2025.pdf",
+      "checked": "2026-12-28"
+    },
+    "examNotice": {
+      "title": "Allegato 3 · Avviso",
+      "url": "https://www.dgtno.it/wp-content/uploads/2026/09/Allegato-3-Avviso-allutenza.pdf",
+      "checked": "2026-12-28"
+    },
+    "examRequest": {
+      "title": "DGT · Istanza di esenzione",
+      "url": "https://www.dgtno.it/wp-content/uploads/2026/09/Istanza-esenzione-dal-Jammer.pdf",
+      "checked": "2026-12-28"
+    }
+  },
+  "limits": {
+    "ordinary": 3,
+    "cml": 6,
+    "receipt": 30,
+    "theory": 6,
+    "permit": 12,
+    "wait": 1,
+    "written": 2,
+    "road": 3,
+    "novice": 36
+  },
+  "fees": [
+    {
+      "id": "stamp",
+      "code": "N019",
+      "cents": 1600,
+      "at": 4,
+      "src": "med",
+      "label": [
+        "Medical stamp",
+        "Imposta di bollo per visita"
+      ],
+      "status": "published",
+      "jurisdiction": "IT · MI",
+      "category": "B · privatista",
+      "checked": "2026-12-28",
+      "effective": null,
+      "legal": "Tariffario nazionale pagoPA · N019"
+    },
+    {
+      "id": "apply",
+      "code": "N067",
+      "cents": 4240,
+      "at": 7,
+      "src": "mit",
+      "label": [
+        "Licence application · rights €26.40 + stamp €16",
+        "Domanda patente · diritti €26,40 + bollo €16"
+      ],
+      "status": "published",
+      "jurisdiction": "IT · MI",
+      "category": "B · privatista",
+      "checked": "2026-12-28",
+      "effective": null,
+      "legal": "Tariffario nazionale pagoPA · N067"
+    },
+    {
+      "id": "road",
+      "code": "N019",
+      "cents": 1600,
+      "at": 17,
+      "src": "mit",
+      "label": [
+        "Practical test stamp",
+        "Bollo esame di pratica"
+      ],
+      "status": "published",
+      "jurisdiction": "IT · MI",
+      "category": "B · privatista",
+      "checked": "2026-12-28",
+      "effective": null,
+      "legal": "Tariffario nazionale pagoPA · N019"
+    }
+  ],
+  "regimes": {
+    "legacy": {
+      "source": "six",
+      "hours": [
+        2,
+        2,
+        2
+      ],
+      "modules": [
+        [
+          "Night driving",
+          "Guida notturna"
+        ],
+        [
+          "Extra-urban roads",
+          "Strade extraurbane"
+        ],
+        [
+          "Motorway or extra-urban roads",
+          "Autostrada o strade extraurbane"
+        ]
+      ],
+      "dailyMinutes": 120,
+      "unitMinutes": 1,
+      "requiresCertificateBeforePrivate": false,
+      "effective": null,
+      "status": "transitional",
+      "legal": "DM 20/04/2012 artt. 1–2",
+      "checked": "2026-12-28"
+    },
+    "new": {
+      "source": "eight",
+      "hours": [
+        2,
+        3,
+        2,
+        1
+      ],
+      "modules": [
+        [
+          "A · Vehicle preparation",
+          "A · Preparazione del veicolo"
+        ],
+        [
+          "B · Urban driving",
+          "B · Strade urbane"
+        ],
+        [
+          "Motorway or extra-urban roads",
+          "Autostrada o strade extraurbane"
+        ],
+        [
+          "D · At night",
+          "D · In notturna"
+        ]
+      ],
+      "dailyMinutes": 120,
+      "unitMinutes": 30,
+      "requiresCertificateBeforePrivate": true,
+      "effective": null,
+      "status": "conditional",
+      "legal": "DM 294/2025 artt. 1–6",
+      "checked": "2026-12-28"
+    }
+  },
+  "offices": {
+    "MI": {
+      "name": "UMC Milano",
+      "address": "Via Francesco Cilea 119, 20151 Milano",
+      "mail": "urp.upmi@mit.gov.it",
+      "phone": "0235379441",
+      "hours": [
+        "Private licence desk · Mon–Fri 08:30–12:30 by appointment. Confirm closures and collection hours.",
+        "Sportello patenti privati · lun–ven 08:30–12:30 su appuntamento. Verifica chiusure e orari di ritiro."
+      ],
+      "source": "hours"
+    }
+  },
+  "steps": [
+    {
+      "id": 1,
+      "title": [
+        "Check your route",
+        "Verifica il percorso"
+      ],
+      "actor": "self",
+      "after": [],
+      "documents": [],
+      "fees": [],
+      "when": [
+        "Before paying anything",
+        "Prima di pagare"
+      ],
+      "sources": [
+        "mit",
+        "res",
+        "foreign",
+        "stay"
+      ],
+      "legal": "CdS artt. 115, 118-bis, 135, 136, 136-bis",
+      "instructions": [
+        [
+          "Confirm age 18 and residence eligibility. Milan asks for filing from the day after the relevant birthday.",
+          "Verifica i 18 anni e la residenza. Milano indica di presentare la domanda dal giorno dopo il compleanno."
+        ],
+        [
+          "Already licensed abroad? Check recognition or exchange with the office before starting another licence. Do not use this check as authority to drive.",
+          "Hai una patente estera? Verifica riconoscimento o conversione con l’ufficio prima di iniziare. Questo controllo non autorizza alla guida."
+        ]
+      ],
+      "jurisdiction": "IT",
+      "category": "B · privatista",
+      "effective": null,
+      "checked": "2026-12-28",
+      "status": "guidance",
+      "optional": false
+    },
+    {
+      "id": 2,
+      "title": [
+        "Prepare documents",
+        "Prepara i documenti"
+      ],
+      "actor": "self",
+      "after": [
+        1
+      ],
+      "documents": [
+        "id",
+        "tax",
+        "res",
+        "photo",
+        "permit",
+        "receipt",
+        "previous",
+        "lic",
+        "support"
+      ],
+      "fees": [
+        "photos"
+      ],
+      "when": [
+        "Before the medical visit and application",
+        "Prima di visita e domanda"
+      ],
+      "sources": [
+        "docs",
+        "stay",
+        "address",
+        "audio",
+        "dsa",
+        "examNotice",
+        "examRequest"
+      ],
+      "legal": "DPR 445/2000 art. 46 · CdS art. 116",
+      "instructions": [
+        [
+          "Collect originals and clear copies. Check that the names, birthplace and residence match across documents.",
+          "Raccogli originali e copie leggibili. Verifica che nome, luogo di nascita e residenza coincidano."
+        ],
+        [
+          "Check the documents tab for items specific to your residence and current licence. Request any authorised exam support when filing.",
+          "Controlla in Documenti le voci per residenza e patente posseduta. Richiedi gli eventuali ausili ammessi alla presentazione."
+        ],
+        [
+          "For DSA measures, ask about documentation before the doctor issues the electronic certificate.",
+          "Per le misure DSA chiedi quali documenti servono prima che il medico emetta il certificato telematico."
+        ]
+      ],
+      "jurisdiction": "IT · DGT NO / MI",
+      "category": "B · privatista",
+      "effective": null,
+      "checked": "2026-12-28",
+      "status": "guidance",
+      "optional": false
+    },
+    {
+      "id": 3,
+      "title": [
+        "Get the medical history certificate",
+        "Richiedi il certificato anamnestico"
+      ],
+      "actor": "doctor",
+      "after": [
+        2
+      ],
+      "documents": [
+        "id",
+        "tax",
+        "history"
+      ],
+      "fees": [
+        "history"
+      ],
+      "when": [
+        "Before the fitness examination",
+        "Prima della visita di idoneità"
+      ],
+      "sources": [
+        "med",
+        "doctor"
+      ],
+      "legal": "CdS art. 119",
+      "instructions": [
+        [
+          "Ask your trusted doctor for the certificate for a first licence. Ask the cost and which records to bring directly to the doctor.",
+          "Chiedi al medico di fiducia il certificato per conseguimento patente. Chiedi prezzo e quali referti portare direttamente al medico."
+        ],
+        [
+          "Check the issue date with the examiner. Keep health information outside Guida.",
+          "Verifica la data del certificato con il medico esaminatore. Tieni i dati sanitari fuori da Guida."
+        ]
+      ],
+      "jurisdiction": "IT",
+      "category": "B · privatista",
+      "effective": null,
+      "checked": "2026-12-28",
+      "status": "guidance",
+      "optional": false
+    },
+    {
+      "id": 4,
+      "title": [
+        "Book the medical examination",
+        "Prenota la visita medica"
+      ],
+      "actor": "doctor",
+      "after": [
+        3
+      ],
+      "documents": [
+        "id",
+        "tax",
+        "history",
+        "photo",
+        "stamp"
+      ],
+      "fees": [
+        "stamp",
+        "visit"
+      ],
+      "when": [
+        "Confirm the service’s requirements before paying",
+        "Conferma i requisiti del servizio prima di pagare"
+      ],
+      "sources": [
+        "doctor",
+        "med",
+        "asst",
+        "cml",
+        "cmlbook",
+        "finder"
+      ],
+      "legal": "CdS art. 119, commi 2 e 4",
+      "instructions": [
+        [
+          "Ask for a first-issue appointment with an authorised certifier. A family doctor’s history letter alone is insufficient.",
+          "Prenota una visita per conseguimento con medico abilitato. Il solo certificato del medico di base non basta."
+        ],
+        [
+          "If referred to the local commission, follow its own booking, reports and payment list. If uncertain, ask the provider before choosing a route.",
+          "Se indirizzato alla commissione locale, segui le sue indicazioni per prenotazione, referti e pagamenti. Se hai dubbi chiedi al servizio prima di scegliere."
+        ],
+        [
+          "Confirm the appointment with the service and keep the separate stamp receipt. A link alone never confirms a reservation.",
+          "Conferma la visita col servizio e conserva la ricevuta separata del bollo. Aprire un link non conferma la prenotazione."
+        ]
+      ],
+      "jurisdiction": "IT",
+      "category": "B · privatista",
+      "effective": null,
+      "checked": "2026-12-28",
+      "status": "guidance",
+      "optional": false
+    },
+    {
+      "id": 5,
+      "title": [
+        "Collect the fitness receipt",
+        "Ritira la ricevuta di idoneità"
+      ],
+      "actor": "doctor",
+      "after": [
+        4
+      ],
+      "documents": [
+        "fitness"
+      ],
+      "fees": [
+        "visit"
+      ],
+      "when": [
+        "File within the certificate acceptance window",
+        "Presenta entro il periodo di validità del certificato"
+      ],
+      "sources": [
+        "med",
+        "doctor"
+      ],
+      "legal": "CdS art. 119",
+      "instructions": [
+        [
+          "Attend with the requested papers. The doctor or medical commission alone can assess fitness and transmit the certificate.",
+          "Vai alla visita con i documenti richiesti. Solo il medico o la commissione può valutare l’idoneità e trasmettere il certificato."
+        ],
+        [
+          "Get the receipt, check the personal details and copy it. Use the actual visit date for the filing reminder.",
+          "Ritira la ricevuta, verifica i dati e fotocopiala. Usa la data effettiva della visita per il promemoria."
+        ],
+        [
+          "Use three months for an ordinary visit or six months with the local commission. Ask for the exact latest filing date when in doubt.",
+          "Considera tre mesi per la visita ordinaria o sei per la commissione locale. In caso di dubbi chiedi il termine esatto di presentazione."
+        ]
+      ],
+      "jurisdiction": "IT",
+      "category": "B · privatista",
+      "effective": null,
+      "checked": "2026-12-28",
+      "status": "guidance",
+      "optional": false
+    },
+    {
+      "id": 6,
+      "title": [
+        "Fill in TT2112",
+        "Compila il TT2112"
+      ],
+      "actor": "self",
+      "after": [
+        5
+      ],
+      "documents": [
+        "id",
+        "tax",
+        "tt",
+        "notice"
+      ],
+      "fees": [],
+      "when": [
+        "Use the current form at filing",
+        "Usa il modello in vigore alla presentazione"
+      ],
+      "sources": [
+        "tt",
+        "docs",
+        "address",
+        "notice",
+        "examNotice"
+      ],
+      "legal": "DPR 445/2000 artt. 46, 47, 76 · TT 2112",
+      "instructions": [
+        [
+          "Select admission by exam and category B. Use exact civil registry spellings. Review every declaration before signing.",
+          "Seleziona ammissione agli esami e categoria B. Riporta i dati anagrafici esatti. Leggi ogni dichiarazione prima di firmare."
+        ],
+        [
+          "Check the Portal version, attach local forms and leave reserved boxes untouched. Ask the desk where to date, sign and attach photos.",
+          "Confronta la versione del Portale, allega i modelli locali e lascia liberi i campi riservati. Chiedi dove datare, firmare e applicare le foto."
+        ]
+      ],
+      "jurisdiction": "IT · DGT NO / MI",
+      "category": "B · privatista",
+      "effective": null,
+      "checked": "2026-12-28",
+      "status": "guidance",
+      "optional": false
+    },
+    {
+      "id": 7,
+      "title": [
+        "Pay the application fee",
+        "Paga la tariffa della domanda"
+      ],
+      "actor": "self",
+      "after": [
+        6
+      ],
+      "documents": [
+        "apply"
+      ],
+      "fees": [
+        "apply"
+      ],
+      "when": [
+        "Before filing, also for practical-only candidates",
+        "Prima della domanda, anche per la sola pratica"
+      ],
+      "sources": [
+        "pay",
+        "payhelp",
+        "mit"
+      ],
+      "legal": "CAD art. 5 · tariffario MIT N067",
+      "instructions": [
+        [
+          "Use the PagoPA tab to verify the purpose, fee and applicant’s tax code. Pay directly on the official service or through an enabled channel.",
+          "In PagoPA verifica causale, tariffa e codice fiscale del titolare. Paga sul servizio ufficiale o tramite un canale abilitato."
+        ],
+        [
+          "Download the official receipt. A payment notice, screenshot or bank message is not a substitute.",
+          "Scarica la ricevuta ufficiale. Avviso, schermata o messaggio della banca non la sostituiscono."
+        ]
+      ],
+      "jurisdiction": "IT",
+      "category": "B · privatista",
+      "effective": null,
+      "checked": "2026-12-28",
+      "status": "guidance",
+      "optional": false
+    },
+    {
+      "id": 8,
+      "title": [
+        "Reserve a desk appointment",
+        "Prenota lo sportello"
+      ],
+      "actor": "office",
+      "after": [
+        2
+      ],
+      "documents": [
+        "id"
+      ],
+      "fees": [],
+      "when": [
+        "Book early enough to file while the visit is valid",
+        "Prenota in tempo per la validità della visita"
+      ],
+      "sources": [
+        "office",
+        "book",
+        "hours",
+        "directory"
+      ],
+      "legal": "DGT NO · Area Patenti / UMC",
+      "instructions": [
+        [
+          "Sign in on the Portal. In Milan use Accesso ai servizi, Sistema di prenotazione all’ufficio Motorizzazione, then Accedi alla piattaforma.",
+          "Accedi al Portale. A Milano scegli Accesso ai servizi, Sistema di prenotazione all’ufficio Motorizzazione e Accedi alla piattaforma."
+        ],
+        [
+          "Select the correct office and private licence service. Save the confirmation and the required documents. A counter appointment is separate from an exam booking.",
+          "Scegli sede e sportello patenti privati. Salva conferma e documenti richiesti. L’appuntamento allo sportello è distinto dall’esame."
+        ]
+      ],
+      "jurisdiction": "IT-MI",
+      "category": "B · privatista",
+      "effective": null,
+      "checked": "2026-12-28",
+      "status": "guidance",
+      "optional": false
+    },
+    {
+      "id": 9,
+      "title": [
+        "Submit the application",
+        "Presenta la domanda"
+      ],
+      "actor": "office",
+      "after": [
+        7,
+        8
+      ],
+      "documents": [
+        "id",
+        "tax",
+        "res",
+        "permit",
+        "receipt",
+        "previous",
+        "lic",
+        "tt",
+        "notice",
+        "apply",
+        "fitness",
+        "support",
+        "file"
+      ],
+      "fees": [],
+      "when": [
+        "The submission date starts the theory window",
+        "La data di presentazione avvia il termine per la teoria"
+      ],
+      "sources": [
+        "docs",
+        "process",
+        "office",
+        "hours"
+      ],
+      "legal": "CdS artt. 119, 121, 122 · DGT NO",
+      "instructions": [
+        [
+          "Present the file in person and ask for the registered copy. Record the actual filing date. Keep the confirmation and originals.",
+          "Presenta la pratica di persona e chiedi la copia protocollata. Registra la data effettiva. Conserva conferma e originali."
+        ],
+        [
+          "Ask when to collect DTT 0671 in Milan and how to reserve exams. A receipt alone never entitles you to drive.",
+          "A Milano chiedi quando ritirare il DTT 0671 e come prenotare gli esami. La sola ricevuta non autorizza alla guida."
+        ],
+        [
+          "Keep your receipt. In Milan where theory is required, collect DTT 0671 within 30 days of registration.",
+          "Conserva la ricevuta. A Milano se devi sostenere la teoria ritira il DTT 0671 entro 30 giorni dalla registrazione."
+        ]
+      ],
+      "jurisdiction": "IT · DGT NO / MI",
+      "category": "B · privatista",
+      "effective": null,
+      "checked": "2026-12-28",
+      "status": "guidance",
+      "optional": false
+    },
+    {
+      "id": 10,
+      "title": [
+        "Practise for theory",
+        "Preparati alla teoria"
+      ],
+      "actor": "self",
+      "after": [
+        1
+      ],
+      "documents": [],
+      "fees": [],
+      "when": [
+        "Start now, even before filing",
+        "Inizia anche prima della domanda"
+      ],
+      "sources": [
+        "mit",
+        "quiz",
+        "process"
+      ],
+      "legal": "DM 27/10/2021 · circ. MIT 38460/2021",
+      "instructions": [
+        [
+          "Take a timed mock in Italian. Study repeated errors in both languages and retry them without a translation.",
+          "Fai una simulazione a tempo in italiano. Studia gli errori ricorrenti nelle due lingue e riprova senza traduzione."
+        ],
+        [
+          "The standard test has 30 statements, 20 minutes and at most 3 errors. Request eligible adjustments at filing. A practice score is only a learning aid.",
+          "La prova ordinaria comprende 30 affermazioni in 20 minuti con massimo 3 errori. Richiedi gli ausili spettanti alla domanda. Il risultato simulato è solo orientativo."
+        ]
+      ],
+      "jurisdiction": "IT",
+      "category": "B · privatista",
+      "effective": null,
+      "checked": "2026-12-28",
+      "status": "guidance",
+      "optional": false
+    },
+    {
+      "id": 11,
+      "title": [
+        "Book the theory test",
+        "Prenota la teoria"
+      ],
+      "actor": "office",
+      "after": [
+        9
+      ],
+      "documents": [
+        "id",
+        "file",
+        "slip"
+      ],
+      "fees": [],
+      "when": [
+        "Two attempts in six months from filing",
+        "Due prove in sei mesi dalla domanda"
+      ],
+      "sources": [
+        "process",
+        "office",
+        "mit",
+        "a121"
+      ],
+      "legal": "CdS art. 122",
+      "instructions": [
+        [
+          "In Milan, collect DTT 0671 within 30 days of registration. Use the complete file to request an available test date.",
+          "A Milano ritira il DTT 0671 entro 30 giorni dalla registrazione. Con la pratica completa chiedi una data disponibile."
+        ],
+        [
+          "Follow the UMC exam instructions. A desk reservation is separate from the exam. Record only the date confirmed for your test.",
+          "Segui le istruzioni UMC per gli esami. Un appuntamento allo sportello è distinto dall’esame. Annota solo la data confermata per la prova."
+        ]
+      ],
+      "jurisdiction": "IT · DGT NO / MI",
+      "category": "B · privatista",
+      "effective": null,
+      "checked": "2026-12-28",
+      "status": "guidance",
+      "optional": false
+    },
+    {
+      "id": 12,
+      "title": [
+        "Take theory and check the result",
+        "Sostieni la teoria e verifica l’esito"
+      ],
+      "actor": "office",
+      "after": [
+        11
+      ],
+      "documents": [
+        "id",
+        "file",
+        "slip",
+        "notice"
+      ],
+      "fees": [],
+      "when": [
+        "Allow at least one month after a failed test",
+        "Attendi almeno un mese dopo una bocciatura"
+      ],
+      "sources": [
+        "process",
+        "sheet",
+        "portal",
+        "a121"
+      ],
+      "legal": "CdS art. 121",
+      "instructions": [
+        [
+          "Bring ID and the whole file to the assigned venue. Follow the exam rules. Record the date and official outcome below.",
+          "Porta documento e pratica completa nella sede assegnata. Segui le regole d’esame. Registra qui la data e l’esito ufficiale."
+        ],
+        [
+          "From the next day, sign in personally to the Portal. Open Accesso ai servizi, Scheda esame patente, Conseguimento. Request the answer sheet and check the registered email.",
+          "Dal giorno dopo accedi personalmente al Portale. Apri Accesso ai servizi, Scheda esame patente, Conseguimento. Richiedi la scheda e controlla la mail registrata."
+        ],
+        [
+          "If unsuccessful, review mistakes and rebook within the original time limit. If time or attempts run out, ask the office about a new application, receipts and medical validity before paying again.",
+          "Se non superi la prova, ripassa gli errori e riprenota entro il termine originario. Se esaurisci tempo o prove chiedi all’ufficio di nuova domanda, ricevute e validità medica prima di ripagare."
+        ],
+        [
+          "Check the local candidate declaration before the exam. Confirm any accommodation in writing.",
+          "Verifica la dichiarazione locale per candidati prima della prova. Chiedi conferma scritta degli ausili."
+        ]
+      ],
+      "jurisdiction": "IT · DGT NO / MI",
+      "category": "B · privatista",
+      "effective": null,
+      "checked": "2026-12-28",
+      "status": "guidance",
+      "optional": false
+    },
+    {
+      "id": 13,
+      "title": [
+        "Collect the learner permit",
+        "Ritira il foglio rosa"
+      ],
+      "actor": "office",
+      "after": [
+        12
+      ],
+      "documents": [
+        "id",
+        "file",
+        "pink"
+      ],
+      "fees": [],
+      "when": [
+        "Valid for 12 months. Check the printed dates",
+        "Valido 12 mesi. Verifica le date stampate"
+      ],
+      "sources": [
+        "process",
+        "office",
+        "a122"
+      ],
+      "legal": "CdS art. 122",
+      "instructions": [
+        [
+          "In Milan ask for TT1561N from the day after passing theory. Check the collection desk and hours. If exempt from theory ask at filing.",
+          "A Milano chiedi il TT1561N dal giorno dopo il superamento della teoria. Verifica sportello e orari di ritiro. Se esente da teoria chiedi alla presentazione."
+        ],
+        [
+          "Enter the actual issue and expiry dates. Verify the training rules for this specific permit before driving.",
+          "Inserisci rilascio e scadenza effettivi. Verifica le regole sulle esercitazioni per questo preciso foglio prima di guidare."
+        ]
+      ],
+      "jurisdiction": "IT · DGT NO / MI",
+      "category": "B · privatista",
+      "effective": null,
+      "checked": "2026-12-28",
+      "status": "guidance",
+      "optional": false
+    },
+    {
+      "id": 14,
+      "title": [
+        "Complete certified lessons",
+        "Completa le guide certificate"
+      ],
+      "actor": "school",
+      "after": [
+        13
+      ],
+      "documents": [
+        "pink",
+        "training"
+      ],
+      "fees": [
+        "required"
+      ],
+      "when": [
+        "Before practical test. Check before private driving",
+        "Prima della pratica. Verifica prima di guidare privatamente"
+      ],
+      "sources": [
+        "mit",
+        "six",
+        "old",
+        "eight",
+        "gazette",
+        "a122",
+        "newText"
+      ],
+      "legal": "CdS art. 122 c. 5-bis · DM 20/04/2012 · DM 294/2025 art. 6",
+      "instructions": [
+        [
+          "Ask the UMC which regime applies to your permit. The older programme has six hours. The eight-hour decree depends on a separate platform decree and permit issue date. Its activation date was not established here.",
+          "Chiedi all’UMC il regime del tuo foglio rosa. Il programma precedente prevede sei ore. Il decreto da otto ore dipende da un decreto sulla piattaforma e dalla data di rilascio. Qui la decorrenza non è accertata."
+        ],
+        [
+          "Book individual lessons with an authorised school. Both programmes allow up to two hours a day. For the new programme use 30-minute units, finish A first and do at least an hour of B before C.",
+          "Prenota lezioni individuali in autoscuola autorizzata. Entrambi i programmi consentono fino a due ore al giorno. Nel nuovo programma usa unità da 30 minuti, completa A e svolgi almeno un’ora di B prima di C."
+        ],
+        [
+          "Obtain and carry the applicable certificate. A personal log cannot certify training. Ask the office to confirm any exemption in writing.",
+          "Ottieni e porta con te l’attestazione prevista. Un diario personale non certifica le guide. Chiedi conferma scritta di eventuali esenzioni."
+        ]
+      ],
+      "jurisdiction": "IT",
+      "category": "B · privatista",
+      "effective": null,
+      "checked": "2026-12-28",
+      "status": "conditional",
+      "optional": false
+    },
+    {
+      "id": 15,
+      "title": [
+        "Extra practice",
+        "Guide aggiuntive"
+      ],
+      "actor": "supervisor",
+      "after": [
+        13
+      ],
+      "documents": [
+        "pink"
+      ],
+      "fees": [
+        "extra"
+      ],
+      "when": [
+        "Optional, only when authorised and within permit validity",
+        "Facoltativo, solo se autorizzato e con foglio valido"
+      ],
+      "sources": [
+        "a122",
+        "old",
+        "eight",
+        "process",
+        "vehicle"
+      ],
+      "legal": "CdS art. 122 · DM 20/04/2012 art. 2 · DM 294/2025",
+      "instructions": [
+        [
+          "Before private driving, confirm the applicable training prerequisite and carry the required proof. Use a roadworthy car with insurance covering the learner, reflective P signs front and rear and the valid permit.",
+          "Prima della guida privata conferma la formazione richiesta e porta le prove necessarie. Usa un’auto revisionata con assicurazione estesa alle esercitazioni, P retroriflettente davanti e dietro e foglio valido."
+        ],
+        [
+          "Use a suitable supervisor beside you, no older than 65, with a valid corresponding licence for ten years or a higher category. Check special cases with UMC. An instructor can provide optional extra lessons.",
+          "Al fianco serve un accompagnatore idoneo fino a 65 anni, con patente valida corrispondente da dieci anni o superiore. Verifica casi particolari con UMC. Puoi fare altre guide con istruttore."
+        ],
+        [
+          "In a private car at night, on motorways or main extra-urban roads, carry only the supervisor. Respect lower signs, the 100/90 km/h ceilings on those roads and the two rightmost lanes on motorways with three or more lanes.",
+          "Su auto privata di notte, in autostrada o su extraurbane principali è consentito solo l’accompagnatore. Rispetta limiti inferiori, i massimi di 100/90 km/h e le due corsie più a destra in autostrada con almeno tre corsie."
+        ]
+      ],
+      "jurisdiction": "IT",
+      "category": "B · privatista",
+      "effective": null,
+      "checked": "2026-12-28",
+      "status": "guidance",
+      "optional": true
+    },
+    {
+      "id": 16,
+      "title": [
+        "Arrange the car and instructor",
+        "Organizza auto e istruttore"
+      ],
+      "actor": "instructor",
+      "after": [
+        13
+      ],
+      "documents": [
+        "pink",
+        "car"
+      ],
+      "fees": [
+        "vehicle",
+        "escort"
+      ],
+      "when": [
+        "Before booking the road test",
+        "Prima di prenotare la pratica"
+      ],
+      "sources": [
+        "vehicle",
+        "process",
+        "mit",
+        "a121"
+      ],
+      "legal": "CdS art. 121 c. 9 · D.Lgs. 59/2011 all. II",
+      "instructions": [
+        [
+          "Request a B exam vehicle capable of 100 km/h, dual brake and clutch where fitted, plus a qualified driving instructor. Confirm transmission. An automatic test normally entails code 78.",
+          "Chiedi un veicolo B da esame capace di 100 km/h, doppi comandi per freno e frizione se presente e un istruttore abilitato. Conferma il cambio. Con automatico di norma si applica il codice 78."
+        ],
+        [
+          "Use a driving school or check a compliant hire with UMC. For hire, get copies of registration updated for removable controls and specific insurance. Bring originals and rental contract for the test. The lessor cannot file for you.",
+          "Usa un’autoscuola o verifica con UMC un noleggio conforme. Per il noleggio ottieni copie della carta aggiornata per doppi comandi amovibili e dell’assicurazione specifica. Porta originali e contratto all’esame. Il noleggiatore non può presentare la pratica per te."
+        ],
+        [
+          "A rental for the test is for exam day only. Confirm all documents with UMC before committing or paying a deposit.",
+          "Il noleggio per l’esame è per il solo giorno della prova. Verifica i documenti con UMC prima di impegnarti o pagare anticipi."
+        ]
+      ],
+      "jurisdiction": "IT · DGT NO / MI",
+      "category": "B · privatista",
+      "effective": null,
+      "checked": "2026-12-28",
+      "status": "guidance",
+      "optional": false
+    },
+    {
+      "id": 17,
+      "title": [
+        "Book the practical test",
+        "Prenota la prova pratica"
+      ],
+      "actor": "office",
+      "after": [
+        14,
+        16
+      ],
+      "documents": [
+        "file",
+        "pink",
+        "training",
+        "car",
+        "road"
+      ],
+      "fees": [
+        "road"
+      ],
+      "when": [
+        "Three attempts within permit validity. Minimum one month from issue or previous failure",
+        "Tre prove entro la validità. Almeno un mese da rilascio o bocciatura"
+      ],
+      "sources": [
+        "process",
+        "office",
+        "docs",
+        "pay",
+        "a121"
+      ],
+      "legal": "CdS artt. 121, 122",
+      "instructions": [
+        [
+          "Agree possible dates with the instructor. Pay the separate practical stamp. Attach the receipt and required vehicle and training evidence to your file.",
+          "Concorda le possibili date con l’istruttore. Paga il bollo separato per la pratica. Allega ricevuta, documenti veicolo e formazione alla pratica."
+        ],
+        [
+          "Request the test through the UMC procedure. Check the assigned venue, time and documents on the actual confirmation. Tell the instructor.",
+          "Richiedi l’esame secondo la procedura UMC. Verifica sede, orario e documenti sulla conferma effettiva. Avvisa l’istruttore."
+        ]
+      ],
+      "jurisdiction": "IT · DGT NO / MI",
+      "category": "B · privatista",
+      "effective": null,
+      "checked": "2026-12-28",
+      "status": "guidance",
+      "optional": false
+    },
+    {
+      "id": 18,
+      "title": [
+        "Take the road test and collect B",
+        "Sostieni la pratica e ritira la B"
+      ],
+      "actor": "office",
+      "after": [
+        17
+      ],
+      "documents": [
+        "id",
+        "permit",
+        "receipt",
+        "previous",
+        "file",
+        "pink",
+        "car",
+        "training",
+        "road"
+      ],
+      "fees": [
+        "repeat"
+      ],
+      "when": [
+        "Within the validity printed on your permit",
+        "Entro la scadenza stampata sul foglio rosa"
+      ],
+      "sources": [
+        "process",
+        "vehicle",
+        "mit",
+        "a121"
+      ],
+      "legal": "CdS artt. 116, 121, 122",
+      "instructions": [
+        [
+          "Bring originals, instructor and confirmed car. After passing, follow the examiner’s handover instructions. Verify the name, category, codes and dates on the licence.",
+          "Porta originali, istruttore e auto confermata. Se superi la prova segui le istruzioni di consegna. Verifica nome, categoria, codici e date della patente."
+        ],
+        [
+          "After a failure, confirm a new slot and which charges must be paid again. If attempts or validity are exhausted, ask UMC about riporto dell’esame di teoria and its time limits. It is not automatic.",
+          "Dopo una bocciatura conferma una nuova data e quali spese ripetere. Se esaurisci prove o validità chiedi all’UMC del riporto dell’esame di teoria e dei termini. Non è automatico."
+        ]
+      ],
+      "jurisdiction": "IT",
+      "category": "B · privatista",
+      "effective": null,
+      "checked": "2026-12-28",
+      "status": "guidance",
+      "optional": false
+    },
+    {
+      "id": 19,
+      "title": [
+        "New driver limits",
+        "Limiti per neopatentati"
+      ],
+      "actor": "self",
+      "after": [
+        18
+      ],
+      "documents": [],
+      "fees": [],
+      "when": [
+        "First three years of a new B",
+        "Primi tre anni della nuova B"
+      ],
+      "sources": [
+        "neo",
+        "a117",
+        "a186-bis"
+      ],
+      "legal": "CdS artt. 117, 186-bis · L. 177/2024 art. 7",
+      "instructions": [
+        [
+          "For new B licences from 14 December 2024, check the plate before driving. Standard power limits for three years are 75 kW/t and, for M1, also 105 kW including electric and plug-in hybrids. Ask about exceptions.",
+          "Per nuove B dal 14 dicembre 2024 verifica la targa prima di guidare. Limiti ordinari per tre anni di 75 kW/t e, per M1, anche 105 kW incluse elettriche e ibride plug-in. Chiedi delle eccezioni."
+        ],
+        [
+          "Zero alcohol for the first three years and under 21. Maximum 100 km/h on motorways and 90 on main extra-urban roads for three years. Always obey lower limits.",
+          "Alcol zero nei primi tre anni e sotto i 21 anni. Massimo 100 km/h in autostrada e 90 sulle extraurbane principali per tre anni. Rispetta sempre i limiti inferiori."
+        ]
+      ],
+      "jurisdiction": "IT",
+      "category": "B · privatista",
+      "effective": "2024-12-14",
+      "checked": "2026-12-28",
+      "status": "guidance",
+      "optional": false
+    }
+  ],
+  "items": {
+    "id": {
+      "label": [
+        "Identity document",
+        "Documento di identità"
+      ],
+      "detail": [
+        "Valid original and complete photocopy, including the back.",
+        "Originale valido e fotocopia integrale, fronte e retro."
+      ],
+      "src": "docs",
+      "condition": "all",
+      "expiry": true
+    },
+    "tax": {
+      "label": [
+        "Tax code",
+        "Codice fiscale"
+      ],
+      "detail": [
+        "Copy the tax code card or Italian health card showing your code.",
+        "Fotocopia il tesserino del codice fiscale o la tessera sanitaria."
+      ],
+      "src": "docs",
+      "condition": "all",
+      "expiry": false
+    },
+    "res": {
+      "label": [
+        "Residence evidence",
+        "Prova della residenza"
+      ],
+      "detail": [
+        "DGT accepts current residence on your ID copy or its signed substitute declaration. Ask about normal residence evidence if applicable.",
+        "Per DGT basta la residenza aggiornata sulla copia del documento oppure la dichiarazione sostitutiva firmata. Verifica le prove per la residenza normale."
+      ],
+      "src": "address",
+      "condition": "MI",
+      "expiry": false
+    },
+    "photo": {
+      "label": [
+        "Recent passport photo",
+        "Fototessera recente"
+      ],
+      "detail": [
+        "Bring a recent photo to the doctor. Ask the office how many extra prints it needs.",
+        "Porta una foto recente al medico. Chiedi allo sportello quante copie aggiuntive servono."
+      ],
+      "src": "med",
+      "condition": "all",
+      "expiry": false
+    },
+    "permit": {
+      "label": [
+        "Residence permit or card",
+        "Permesso o carta di soggiorno"
+      ],
+      "detail": [
+        "Bring the original and a copy at filing and issue. Check document validity separately from long-term status.",
+        "Porta originale e copia alla presentazione e al rilascio. Controlla la scadenza del documento anche per lo status di lungo periodo."
+      ],
+      "src": "stay",
+      "condition": "stay",
+      "expiry": true
+    },
+    "receipt": {
+      "label": [
+        "Immigration application receipt",
+        "Ricevuta richiesta di soggiorno"
+      ],
+      "detail": [
+        "First issue or renewal. Bring the receipt and identity document, with copies. For renewal include the previous permit.",
+        "Primo rilascio o rinnovo. Porta ricevuta e documento di identità con copie. Per rinnovo allega il titolo precedente."
+      ],
+      "src": "stay",
+      "condition": "receipt",
+      "expiry": false
+    },
+    "previous": {
+      "label": [
+        "Previous permit",
+        "Permesso precedente"
+      ],
+      "detail": [
+        "Bring the expired document and a copy for a renewal.",
+        "Porta il documento scaduto e la fotocopia per il rinnovo."
+      ],
+      "src": "stay",
+      "condition": "renew",
+      "expiry": false
+    },
+    "lic": {
+      "label": [
+        "Current licence",
+        "Patente posseduta"
+      ],
+      "detail": [
+        "Show the original and a copy. Ask about translation, legalisation and recognition for foreign documents.",
+        "Esibisci originale e copia. Per documenti esteri chiedi se servono traduzione, legalizzazione e riconoscimento."
+      ],
+      "src": "docs",
+      "condition": "lic",
+      "expiry": true
+    },
+    "history": {
+      "label": [
+        "Medical history certificate",
+        "Certificato anamnestico"
+      ],
+      "detail": [
+        "Issued by your trusted doctor. Check the accepted age with the examining service. Do not upload health details.",
+        "Rilasciato dal medico di fiducia. Verifica con il servizio la data accettata. Non caricare dati sanitari."
+      ],
+      "src": "med",
+      "condition": "all",
+      "expiry": false
+    },
+    "stamp": {
+      "label": [
+        "Visit stamp receipt",
+        "Ricevuta bollo visita"
+      ],
+      "detail": [
+        "Keep a separate receipt for the medical appointment.",
+        "Conserva una ricevuta distinta per la visita medica."
+      ],
+      "src": "med",
+      "condition": "all",
+      "expiry": false
+    },
+    "fitness": {
+      "label": [
+        "Fitness receipt",
+        "Ricevuta di idoneità"
+      ],
+      "detail": [
+        "Ask for the electronic certificate receipt and copy it for the application. Check the date on the document.",
+        "Chiedi la ricevuta del certificato telematico e fanne una copia per la domanda. Controlla la data sul documento."
+      ],
+      "src": "med",
+      "condition": "all",
+      "expiry": false
+    },
+    "tt": {
+      "label": [
+        "TT2112 application",
+        "Domanda TT2112"
+      ],
+      "detail": [
+        "Review all required copies. Sign where instructed. Keep the registered file for both tests.",
+        "Controlla tutte le copie richieste. Firma dove indicato. Conserva la pratica protocollata per entrambi gli esami."
+      ],
+      "src": "tt",
+      "condition": "all",
+      "expiry": false
+    },
+    "notice": {
+      "label": [
+        "Candidate information · Annex 5",
+        "Informativa candidati · Allegato 5"
+      ],
+      "detail": [
+        "Attach Annex 5 to your application and give it to the examiner. Read Annex 3 on potential interference with medical devices. Ask UMC in advance if an exemption request is needed.",
+        "Allega il modello 5 alla domanda e consegnalo all’esaminatore. Leggi l’allegato 3 sulle possibili interferenze con dispositivi medici. Chiedi prima all’UMC se serve una richiesta di esenzione."
+      ],
+      "src": "notice",
+      "condition": "MI",
+      "expiry": false
+    },
+    "support": {
+      "label": [
+        "Request for exam support",
+        "Richiesta ausili per esame"
+      ],
+      "detail": [
+        "Ask about permitted language and audio requests when filing. For DSA adjustments provide the required diagnosis to the doctor before electronic certification and ask for the consent form. Never enter it here.",
+        "Chiedi lingua e audio ammessi alla presentazione. Per misure DSA presenta la diagnosi al medico prima del certificato telematico e chiedi il modulo di consenso. Non inserirla qui."
+      ],
+      "src": "docs",
+      "condition": "support",
+      "expiry": false
+    },
+    "apply": {
+      "label": [
+        "Application payment receipt",
+        "Ricevuta pagamento domanda"
+      ],
+      "detail": [
+        "Print the receipt from the Portal, including for a practical-only route.",
+        "Stampa la ricevuta del Portale anche se devi fare solo la pratica."
+      ],
+      "src": "pay",
+      "condition": "all",
+      "expiry": false
+    },
+    "file": {
+      "label": [
+        "Registered file",
+        "Pratica protocollata"
+      ],
+      "detail": [
+        "Keep the registered application, original attachments and office references together.",
+        "Riunisci domanda protocollata, allegati originali e riferimenti dell’ufficio."
+      ],
+      "src": "process",
+      "condition": "all",
+      "expiry": false
+    },
+    "slip": {
+      "label": [
+        "Exam booking receipt",
+        "Ricevuta per prenotare"
+      ],
+      "detail": [
+        "In Milan ask for DTT 0671. It is not a learner permit.",
+        "A Milano chiedi il DTT 0671. Non è un foglio rosa."
+      ],
+      "src": "process",
+      "condition": "theory",
+      "expiry": false
+    },
+    "pink": {
+      "label": [
+        "Learner permit",
+        "Foglio rosa"
+      ],
+      "detail": [
+        "Check the name, category, issue date, expiry and restrictions printed on TT 1561N.",
+        "Verifica nome, categoria, rilascio, scadenza e prescrizioni sul TT 1561N."
+      ],
+      "src": "process",
+      "condition": "all",
+      "expiry": false
+    },
+    "training": {
+      "label": [
+        "Driving school certificate",
+        "Attestato autoscuola"
+      ],
+      "detail": [
+        "Keep the school’s official proof or written confirmation of an exemption. The app log has no certification value.",
+        "Conserva la prova ufficiale della scuola o la conferma scritta di un esonero. Il registro dell’app non certifica le guide."
+      ],
+      "src": "process",
+      "condition": "all",
+      "expiry": false
+    },
+    "car": {
+      "label": [
+        "Exam vehicle papers",
+        "Documenti veicolo d’esame"
+      ],
+      "detail": [
+        "Registration, roadworthiness, insurance for dual controls, qualified instructor and rental contract where needed. Present originals on the day.",
+        "Carta di circolazione, revisione, assicurazione per doppi comandi, istruttore abilitato e contratto se a noleggio. Porta gli originali all’esame."
+      ],
+      "src": "vehicle",
+      "condition": "all",
+      "expiry": false
+    },
+    "road": {
+      "label": [
+        "Practical test receipt",
+        "Ricevuta esame pratico"
+      ],
+      "detail": [
+        "A separate practical test stamp, even if the medical stamp has the same code.",
+        "Bollo separato per la pratica anche se il codice coincide con quello della visita."
+      ],
+      "src": "mit",
+      "condition": "all",
+      "expiry": false
+    }
+  },
+  "providers": [
+    {
+      "name": "ASST · Municipio 1, 4 · Via Montemartini 9",
+      "contact": "0263634973",
+      "mail": "certificazioni.medleg@asst-fbf-sacco.it",
+      "src": "asst",
+      "scope": [
+        "Ordinary visit · request current tariff and date",
+        "Visita ordinaria · chiedi tariffa e data aggiornate"
+      ]
+    },
+    {
+      "name": "ASST · Municipio 2, 3 · Via Ricordi 1",
+      "contact": "0263634931",
+      "mail": "certificazioni.medleg@asst-fbf-sacco.it",
+      "src": "asst",
+      "scope": [
+        "Ordinary visit · request current tariff and date",
+        "Visita ordinaria · chiedi tariffa e data aggiornate"
+      ]
+    },
+    {
+      "name": "ASST · Municipio 5, 6, 7 · P.le Bande Nere 3",
+      "contact": "0281845542",
+      "mail": "certificazioni.bandenere@asst-santipaolocarlo.it",
+      "src": "asst",
+      "scope": [
+        "Ordinary visit · request current tariff and date",
+        "Visita ordinaria · chiedi tariffa e data aggiornate"
+      ]
+    },
+    {
+      "name": "ASST · Municipio 8 · Via Lessona 20",
+      "contact": "0263634851",
+      "mail": "certificazioni.medleg@asst-fbf-sacco.it",
+      "src": "asst",
+      "scope": [
+        "Ordinary visit · request current tariff and date",
+        "Visita ordinaria · chiedi tariffa e data aggiornate"
+      ]
+    },
+    {
+      "name": "ASST · Municipio 9 · Via Ippocrate 45",
+      "contact": "0264445732",
+      "mail": "certificazioni.ippocrate@ospedaleniguarda.it",
+      "src": "asst",
+      "scope": [
+        "Ordinary visit · request current tariff and date",
+        "Visita ordinaria · chiedi tariffa e data aggiornate"
+      ]
+    },
+    {
+      "name": "CML · Milano",
+      "contact": "800185616",
+      "mail": "",
+      "src": "cmlbook",
+      "scope": [
+        "Commission appointment · confirm referral and documents",
+        "Visita collegiale · verifica invio e documenti"
+      ]
+    },
+    {
+      "name": "COS · Via Rembrandt 22",
+      "contact": "024048930",
+      "mail": "info@cosmilano.it",
+      "src": "cos",
+      "scope": [
+        "Advertised €95 visit · confirm stamps and extras",
+        "Visita pubblicizzata a 95 € · verifica bolli ed extra"
+      ]
+    },
+    {
+      "name": "Autoscuola Spagnoletto · Via Mosè Bianchi 26",
+      "contact": "024983929",
+      "mail": "autoscuolaspagnoletto@gmail.com",
+      "src": "spa",
+      "scope": [
+        "Advertised €400 transfer plus €43/hour · ask about exam and vehicle charges",
+        "Passaggio pubblicizzato a 400 € più 43 €/ora · chiedi costi di esame e auto"
+      ]
+    }
+  ],
+  "exchange": {
+    "scope": "IT · B",
+    "src": "foreign",
+    "checked": "2026-12-28",
+    "status": "screening",
+    "category": "non-EU/EEA",
+    "legal": "CdS art. 136 · MIT circ. 31762/2023",
+    "countries": {
+      "AL": {
+        "name": [
+          "Albania",
+          "Albania"
+        ],
+        "years": "4",
+        "until": "2031-10-30"
+      },
+      "DZ": {
+        "name": [
+          "Algeria",
+          "Algeria"
+        ],
+        "years": "",
+        "until": "2031-04-04"
+      },
+      "AD": {
+        "name": [
+          "Andorra",
+          "Andorra"
+        ],
+        "years": "6",
+        "until": "2029-08-31"
+      },
+      "AR": {
+        "name": [
+          "Argentina",
+          "Argentina"
+        ],
+        "years": "4",
+        "until": ""
+      },
+      "BA": {
+        "name": [
+          "Bosnia and Herzegovina",
+          "Bosnia ed Erzegovina"
+        ],
+        "years": "6",
+        "until": "2030-03-17"
+      },
+      "BR": {
+        "name": [
+          "Brazil",
+          "Brasile"
+        ],
+        "years": "6",
+        "until": "2030-04-28"
+      },
+      "SV": {
+        "name": [
+          "El Salvador",
+          "El Salvador"
+        ],
+        "years": "",
+        "until": "2031-10-19"
+      },
+      "PH": {
+        "name": [
+          "Philippines",
+          "Filippine"
+        ],
+        "years": "",
+        "until": ""
+      },
+      "JP": {
+        "name": [
+          "Japan",
+          "Giappone"
+        ],
+        "years": "",
+        "until": ""
+      },
+      "IL": {
+        "name": [
+          "Israel",
+          "Israele"
+        ],
+        "years": "6",
+        "until": "2028-08-22"
+      },
+      "XK": {
+        "name": [
+          "Kosovo",
+          "Kosovo"
+        ],
+        "years": "6",
+        "until": "2030-01-29"
+      },
+      "LB": {
+        "name": [
+          "Lebanon",
+          "Libano"
+        ],
+        "years": "",
+        "until": ""
+      },
+      "MK": {
+        "name": [
+          "North Macedonia",
+          "Macedonia del Nord"
+        ],
+        "years": "",
+        "until": ""
+      },
+      "MA": {
+        "name": [
+          "Morocco",
+          "Marocco"
+        ],
+        "years": "6",
+        "until": "2030-06-03"
+      },
+      "MD": {
+        "name": [
+          "Moldova",
+          "Moldova"
+        ],
+        "years": "6",
+        "until": "2030-11-08"
+      },
+      "MC": {
+        "name": [
+          "Monaco",
+          "Monaco"
+        ],
+        "years": "",
+        "until": ""
+      },
+      "GB": {
+        "name": [
+          "United Kingdom and covered territories",
+          "Regno Unito e territori inclusi"
+        ],
+        "years": "6",
+        "until": "2028-03-30"
+      },
+      "KR": {
+        "name": [
+          "Republic of Korea",
+          "Repubblica di Corea"
+        ],
+        "years": "",
+        "until": ""
+      },
+      "SM": {
+        "name": [
+          "San Marino",
+          "San Marino"
+        ],
+        "years": "",
+        "until": ""
+      },
+      "RS": {
+        "name": [
+          "Serbia",
+          "Serbia"
+        ],
+        "years": "6",
+        "until": "2028-12-17"
+      },
+      "LK": {
+        "name": [
+          "Sri Lanka",
+          "Sri Lanka"
+        ],
+        "years": "",
+        "until": "2031-04-09"
+      },
+      "CH": {
+        "name": [
+          "Switzerland",
+          "Svizzera"
+        ],
+        "years": "4",
+        "until": "2031-06-12"
+      },
+      "TW": {
+        "name": [
+          "Taiwan",
+          "Taiwan"
+        ],
+        "years": "",
+        "until": ""
+      },
+      "TN": {
+        "name": [
+          "Tunisia",
+          "Tunisia"
+        ],
+        "years": "6",
+        "until": "2030-07-20"
+      },
+      "TR": {
+        "name": [
+          "Türkiye",
+          "Turchia"
+        ],
+        "years": "6",
+        "until": "2028-07-18"
+      },
+      "UA": {
+        "name": [
+          "Ukraine",
+          "Ucraina"
+        ],
+        "years": "4",
+        "until": "2027-01-24"
+      },
+      "UY": {
+        "name": [
+          "Uruguay",
+          "Uruguay"
+        ],
+        "years": "",
+        "until": "2031-10-30"
+      },
+      "special": {
+        "name": [
+          "Canada, Chile, USA or Zambia",
+          "Canada, Cile, USA o Zambia"
+        ],
+        "years": "",
+        "until": ""
+      },
+      "other": {
+        "name": [
+          "Another issuing country",
+          "Altro Stato di rilascio"
+        ],
+        "years": "",
+        "until": ""
+      }
+    }
+  }
+}

@@ -1,0 +1,9 @@
+# Guida read-only backend · MCP 1.1
+
+Build using the repository [quick start](../README.md). Run `node mcp/dist/server.cjs --stdio` for a local agent, or `node mcp/dist/server.cjs --http` for stateless Streamable HTTP at http://127.0.0.1:8787/mcp. There is no cloud user database or privileged agent operation. Clients submit their own anonymous question IDs and answers. The server cannot read local progress.
+
+The **licence_journey** tool accepts an optional stage, region, licence class and stay category. **licence_desk** accepts milan, fees, forms, medical or driving. No documents, identifiers or credentials belong in those requests. All ten study tools remain available. Try **list_topics** and choose an ID returned by **get_question**. The independent Community IDs start at 80000. Use **check_answer** after the learner responds. The included UI card can also reveal translations. Clients must treat study guidance as educational.
+
+For a reproducible container run `docker build -t guida-mcp mcp` after building the distribution. Supply an exact HTTPS `GUIDA_PUBLIC_ORIGIN` and bind the published port only on the host loopback. Put TLS, authentication, separate authorisation and per-client rate controls at a trusted proxy. Pass the original Host and Origin. Never place tokens in a URL. An aggregate token bucket limits requests in-process, and the server has host, body and timeout checks. Use a single private operator by default. The container does not implement OAuth or a public identity provider.
+
+Community source is licensed under the [AGPL](LICENSE). Distribute source with each bundle and offer the complete corresponding source URL prominently to network users. See [attribution](../NOTICE.md) and generated dependency notices. The skill and client files in examples are templates, and no cloud connector is automatically configured.

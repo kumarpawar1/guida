@@ -1,0 +1,4 @@
+[mcp_servers.guida]
+command = "node"
+args = ["C:/Guida/dist/server.cjs", "--stdio"]
+startup_timeout_sec = 25

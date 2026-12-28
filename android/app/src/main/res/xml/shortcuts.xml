@@ -1,0 +1,11 @@
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="lessons" android:shortcutShortLabel="@string/shortcut_lessons" android:icon="@mipmap/ic_launcher">
+        <intent android:action="org.guida.patenteb.LESSONS" android:targetPackage="org.guida.patenteb.community" android:targetClass="org.guida.patenteb.MainActivity"/>
+    </shortcut>
+    <shortcut android:shortcutId="words" android:shortcutShortLabel="@string/shortcut_words" android:icon="@mipmap/ic_launcher">
+        <intent android:action="org.guida.patenteb.WORDS" android:targetPackage="org.guida.patenteb.community" android:targetClass="org.guida.patenteb.MainActivity"/>
+    </shortcut>
+    <shortcut android:shortcutId="exam" android:shortcutShortLabel="@string/shortcut_exam" android:icon="@mipmap/ic_launcher">
+        <intent android:action="org.guida.patenteb.EXAM" android:targetPackage="org.guida.patenteb.community" android:targetClass="org.guida.patenteb.MainActivity"/>
+    </shortcut>
+</shortcuts>
