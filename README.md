@@ -1,5 +1,7 @@
 # Guida · Patente B
 
+[Open Guida](https://kumarpawar1.github.io/guida/) · [My licence](https://kumarpawar1.github.io/guida/#licence) · [Android test releases](https://github.com/kumarpawar1/guida/releases) · [Edit in browser](https://github.dev/kumarpawar1/guida) · [Open Codespaces](https://codespaces.new/kumarpawar1/guida) · [Builds](https://github.com/kumarpawar1/guida/actions/workflows/verify.yml)
+
 Study driving theory in English and Italian, prepare for a mock exam and plan an independent licence application in Milan. The native Android app uses Java and a restricted, local WebView. The installable web edition, offline HTML and read-only Model Context Protocol server use the same course inputs.
 
 **Community 4.1.0** includes 50 independent practice questions covering 25 topics, 283 lessons, 6,214 terms, 228 credited vectors, 31 video links and 19 administrative stages. The exercises are study aids. Use the [official question list](https://www.ilportaledellautomobilista.it/web/portale-automobilista/listati-quiz-patenti) for exam preparation. These 50 prompts cannot establish official exam readiness.

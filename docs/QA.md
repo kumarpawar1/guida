@@ -13,6 +13,10 @@
 | MCP | Eight tests including real stdio and Streamable HTTP clients. Twelve tools, matching keys, chapters, rendered PNGs, teaching cards, mock scoring and Milan lookup. npm audit returned zero known advisories after updating Zod and esbuild. |
 | Automation | Workflow syntax checked with actionlint. Local checks cover assembly, Android outputs, schema validation, offline and protocol tests, secret patterns and SBOM generation. These checks do not prove that hosted triggers have run. |
 
+## GitHub-hosted tests
+
+Both jobs passed on a GitHub-hosted Linux runner on [main](https://github.com/kumarpawar1/guida/actions/runs/52368155950) and on the [first release candidate](https://github.com/kumarpawar1/guida/actions/runs/52368160441). The initial main job ran before the Pages switch was enabled, so its deployment was skipped. The workflow summary for a later main push is the authority for deployment status.
+
 ## Still requires external verification
 
-Physical installation, iOS home screen and an accelerated Android emulator are unverified. Device tests must use an expendable profile. An Android phone with a saved journey is inappropriate for the destructive instrumentation suite. No release key, app store account or external deployment access is embedded. The signed release workflow, GitHub-hosted CI, cloud IDE provisioning and branch rules require a connected owner account. A code scan and npm advisory check cannot guarantee security. Web form autofill requires an exact template match. Government action and current training status must be verified with the office. No legal or GDPR certification is asserted.
+Physical installation, iOS home screen and an accelerated Android emulator are unverified. Device tests must use an expendable profile. An Android phone with a saved journey is inappropriate for the destructive instrumentation suite. No release key, app store account or external deployment access is embedded. Production signing, Android device checks and a live Codespace are separate from CI. A code scan and npm advisory check cannot guarantee security. Web form autofill requires an exact template match. Government action and current training status must be verified with the office. No legal or GDPR certification is asserted.

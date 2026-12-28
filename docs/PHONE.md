@@ -1,12 +1,14 @@
 # Maintain Guida from an Android phone
 
+[Study online](https://kumarpawar1.github.io/guida/) · [Releases](https://github.com/kumarpawar1/guida/releases) · [Review changes](https://github.com/kumarpawar1/guida/pulls) · [Trigger a build](https://github.com/kumarpawar1/guida/actions/workflows/verify.yml) · [Free browser editor](https://github.dev/kumarpawar1/guida) · [Cloud IDE setup](https://codespaces.new/kumarpawar1/guida)
+
 ## Learn and test
 
 1. Open the deployed Community URL in Chrome. Wait for **Ready offline** at the bottom. Open the browser menu and tap **Install app** or **Add to Home screen**. On iOS use Safari → Share → Add to Home Screen. Reopen offline and try a question. Video streaming and official websites need a connection.
 2. Open **My licence → Set up my route**. Select **IT** for Italian. Select **Save in this browser** only on your own device. Use **Documents** to check requirements and save the kit. Use **Data & privacy** to remove a saved plan.
 3. For the native build use the Community debug APK only for testing. Check the source and verify the checksum where possible. If Android asks, allow installs from that download source only for the installation, then disable it. Keep the existing Guida app installed. A later debug build can have a different key. Back up test progress before replacing it.
 
-## Maintain the public repository once connected
+## Maintain the public repository
 
 1. Open GitHub in the browser. Enable **Desktop site** if a control is hidden. For a small translation, open a file, tap the pencil, edit it and choose **Commit changes → Create a new branch**.
 2. For a larger change, open **Code → Codespaces**, choose a two-core machine and check the account's free usage first. Open port 4173 privately under **Ports**. The first setup takes several minutes. Only the initial setup needs the Android downloads.
