@@ -12,13 +12,13 @@ if [[ ! -x "$dest/gradle-8.13/bin/gradle" ]]; then
  echo '20f1b1176237254a6fc204d8434196fa11a4cfb387567519c61556e8710aed78  gradle.zip' | sha256sum -c -
  unzip -qo gradle.zip -d "$dest"
 fi
+export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
 if ! command -v sdkmanager >/dev/null 2>&1; then
  mkdir -p "$ANDROID_HOME/cmdline-tools"
  curl -fsSL --retry 3 https://dl.google.com/android/repository/commandlinetools-linux-17093898_latest.zip -o cli.zip
  echo '004febf4fc1c08a429c3a8bb9811ce5b48c69652  cli.zip' | sha1sum -c -
  unzip -q cli.zip
  mv cmdline-tools "$ANDROID_HOME/cmdline-tools/latest"
- export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
 fi
 # sdkmanager prompts on a new machine. Use the vendor's exact public archive digests
 # for a non-interactive Linux build without accepting any account-level agreements.
@@ -34,5 +34,5 @@ for item in "build-tools_r36_linux.zip b0b6376977657e8ad9b969bacf4093601da2c6fb 
  mv "$src" "$ANDROID_HOME/$target"
 done
 if [[ -n "${GITHUB_PATH:-}" ]];then
- printf '%s\n' "$dest/gradle-8.13/bin" "$ANDROID_HOME/build-tools/36.0.0" "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+ printf '%s\n' "$dest/gradle-8.13/bin" "$ANDROID_HOME/cmdline-tools/latest/bin" "$ANDROID_HOME/build-tools/36.0.0" "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
 fi

@@ -5,11 +5,11 @@ set -euo pipefail
 [[ "${GITHUB_ACTIONS:-}" == true && "${RUNNER_ENVIRONMENT:-}" == github-hosted ]]
 [[ -c /dev/kvm ]]
 sudo setfacl -m "u:$(id -un):rw" /dev/kvm
-export PATH="$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$PATH"
+export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$PATH"
 export ANDROID_AVD_HOME="$RUNNER_TEMP/guida-avds"
 mkdir "$ANDROID_AVD_HOME" "$RUNNER_TEMP/screens"
 system='system-images;android-35;google_apis;x86_64'
-sdkmanager --install "$system" 'emulator' </dev/null
+sdkmanager --sdk_root="$ANDROID_HOME" --install "$system" 'emulator' </dev/null
 printf 'no\n' | avdmanager create avd --name guida-ci --package "$system" --device pixel_6
 adb start-server
 [[ "$(adb devices | awk 'NR > 1 && NF {print $1}')" == "" ]]
@@ -23,6 +23,7 @@ for attempt in $(seq 1 100); do
   if [[ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" == 1 ]]; then break; fi
   sleep 3
 done
+echo "Android boot check"
 [[ "$(adb shell getprop ro.kernel.qemu | tr -d '\r')" == 1 ]]
 [[ "$(adb emu avd name | head -n1 | tr -d '\r')" == guida-ci ]]
 adb shell input keyevent KEYCODE_WAKEUP
