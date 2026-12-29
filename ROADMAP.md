@@ -14,3 +14,13 @@
 - [ ] Validate F-Droid build reproducibility and submit for review if eligible.
 - [ ] Review the next Milan regulatory snapshot, including the training transition.
 - [ ] Evaluate optional encrypted learning synchronisation after a separate privacy review.
+
+## 5.0 candidate
+- [x] Deterministic personalised study plan and readiness evidence.
+- [x] Seven bilingual interactive decisions with independent scores.
+- [x] Authenticated portable study transfer and public-ID feedback drafts.
+- [x] Weekly official-source digest monitoring and review workflow.
+- [x] Mechanical bilingual review queue and practical checklist suggestions.
+- [x] Read-only MCP tools for scenarios and targeted plans.
+- [ ] Independent bilingual educator review, real candidate outcome calibration and physical device testing.
+- [ ] Owner-controlled production signing, ongoing F-Droid review, optional encrypted online sync and independently verified province/service expansion.

@@ -20,7 +20,7 @@ const chapter=cue=>videoNumber(cue)+'.'+(cue%100+1);
 const part=(t,k)=>(t+1)+'.'+(k+1);
 const stripLinks=s=>s?.replace(/\\[([^\\]]+)\\]\\([^)]+\\)/g,'$1').trim();
 const rows=all.map(n=>{
- const q=bank[n];return {id:n,topic:q.t+1,section:part(q.t,sectionFor(q)),chapter:chapter(questionCue(q)),
+ const q=bank[n];return {id:n,topic:q.t+1,concept:String(q.base),section:part(q.t,sectionFor(q)),chapter:chapter(questionCue(q)),
  figure:img(q.img),exam_figure:img(q.examImg),official:q.official,it:q.it,en:q.en,key:q.a?'VERO':'FALSO',why_en:q.why,why_it:q.perche};
 });
 const sections=lessons.flatMap((list,t)=>list.map((s,k)=>{

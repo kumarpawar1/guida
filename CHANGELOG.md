@@ -1,5 +1,13 @@
 # Changes
 
+## 5.0.0 (release candidate) — 2026-12-29
+
+- Shared official-only study coach: topic and concept coverage, independent answers, due retention, tagged mistakes, answer-time evidence and unseen-question evidence in recent mocks; personalised practice plans. No unsupported probability of passing.
+- Seven accessible simplified bilingual driving decisions linked to verified question IDs; scenario results stay separate from mock scoring.
+- Authenticated AES-GCM/PBKDF2 passphrase-protected study transfer on secure web and Android WebView; legacy backups stay compatible.
+- Content reporting drafts, mechanical translation review queue, next-session skills recommendations, weekly monitoring of 16 official sources with review-only observations, and two new read-only MCP tools.
+- Original official question bank, illustrations and administrative rule snapshot unchanged. Production signing and external professional verification remain separate.
+
 ## 4.1.0 · Community candidate 2 · 28 December 2026
 
 Corrected the version in the Android footer, settings and video lessons. Added direct source links, a browser content policy on static hosts, a standalone offline launch test and disposable Android instrumentation. The Android version code is 10.

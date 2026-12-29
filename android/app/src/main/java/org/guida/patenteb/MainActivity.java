@@ -45,7 +45,7 @@ import java.util.concurrent.Executors;
 public final class MainActivity extends Activity {
     private static final String HOST = "appassets.androidplatform.net";
     // New local asset namespace on upgrade, including every relative script and stylesheet.
-    private static final String ASSETS = "/v8/";
+    private static final String ASSETS = "/v9/";
     private static final String ENTRY = "https://" + HOST + ASSETS + "index.html";
     private static final int EXPORT = 90, IMPORT = 91, FORM = 92, PACK = 93, RULES = 94, LIMIT = 15000000;
     private static final String DATA = "progress";

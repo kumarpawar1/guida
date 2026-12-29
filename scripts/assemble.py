@@ -63,7 +63,7 @@ def assemble(private=None,clients_only=False):
   return bytes
  }
  async function create(ctx){""")
-  (dest/'data/edition.json').write_bytes(package({'edition':'personal' if private else 'community','version':'4.2.0','officialBank':True,'officialQuestions':7020,'additionalPractice':0 if private else 50}))
+  (dest/'data/edition.json').write_bytes(package({'edition':'personal' if private else 'community','version':'5.0.0','officialBank':True,'officialQuestions':7020,'additionalPractice':0 if private else 50}))
   if not private:patch(dest/'core.js',"STORE='guida.v1'","STORE='guida.community.v1'")
  if not private:patch(W/'journey-browser.js',"dbName='guida.licence.v1'","dbName='guida.community.licence.v1'")
  if clients_only:return
@@ -76,6 +76,7 @@ def assemble(private=None,clients_only=False):
   if folder.is_dir():shutil.rmtree(folder)
  shutil.copytree(ROOT/'docs/regulations',ROOT/'web/regulations')
  shutil.copy(A/'flow.js',M/'src/flow.js')
+ for name in ('coach-core.js','scenarios.js'):shutil.copy(A/name,M/'src'/name)
  shutil.copy(A/'data/journey.json',M/'data/journey.json')
  print('Prepared',('personal' if private else 'community'),'web, Android and MCP inputs')
 if __name__=='__main__':

@@ -1,6 +1,6 @@
 # Security and privacy
 
-For a security defect, use GitHub's private security reporting on the repository Security tab when enabled. Otherwise ask a maintainer for a private channel without posting sensitive details. Include the release, platform and a minimal synthetic example. Maintainers should acknowledge privately, assess affected releases, prepare a patch and disclose after users have a fix. The maintained line is Community 4.1.x.
+For a security defect, use GitHub's private security reporting on the repository Security tab when enabled. Otherwise ask a maintainer for a private channel without posting sensitive details. Include the release, platform and a minimal synthetic example. Maintainers should acknowledge privately, assess affected releases, prepare a patch and disclose after users have a fix. The maintained line is Community 5.0.x.
 
 The app has no user account service. Android uses private app storage, Keystore-backed licence encryption and no requested network permission. Study history is local. Web study history is in localStorage. The optional saved licence plan uses IndexedDB with an AES-GCM key managed in that browser. Anyone with access to that browser profile may be able to open the plan. A shared device should use visit-only mode. There is no key recovery service. A browser-origin compromise can still read open records. Never host an untrusted preview on the same origin as a learner's site.
 

@@ -1,0 +1,86 @@
+{
+  "meaning": "Digest differences and failures require manual review; no regulatory conclusion or changes.",
+  "observed_utc": "2026-12-29T09:06:33.214102+00:00",
+  "sources": {
+    "docs": {
+      "method": "visible-text-and-document-links",
+      "sha256": "b6bd94df88bf19b81860fc3d9cf8bce0efc12969077b328122a63dc6ce837c34",
+      "url": "https://www.dgtno.it/documentazione-esame-patente-b-b1-be/"
+    },
+    "eight": {
+      "method": "visible-text-and-document-links",
+      "sha256": "ca1c87613aa8aeb31ac7823734ff08d5d686dfff837baa4efc90fd5275a5a5d4",
+      "url": "https://mit.gov.it/normativa/decreto-ministeriale-n-294-del-17112025-guide-obbligatorie"
+    },
+    "examNotice": {
+      "method": "pdf-bytes",
+      "sha256": "b7d2df0a1d2f40c6e73e0477719c300cf6f2b25b3facae7125609f8cb6745422",
+      "url": "https://www.dgtno.it/wp-content/uploads/2026/09/Allegato-3-Avviso-allutenza.pdf"
+    },
+    "gazette": {
+      "method": "visible-text-and-document-links",
+      "sha256": "f83772983eada4b74a8686c4fe901253f42ae00d76f569a5279292d6d43dac44",
+      "url": "https://www.gazzettaufficiale.it/eli/id/2025/12/23/25A06854/SG"
+    },
+    "med": {
+      "method": "visible-text-and-document-links",
+      "sha256": "2888bb993f5545ded0484acc898b94280078956ce1fcdc9cb23c7814287d7eb5",
+      "url": "https://mit.gov.it/certificato-medico-dematerializzato-per-patenti-di-guida"
+    },
+    "mit": {
+      "method": "visible-text-and-document-links",
+      "sha256": "d2d9d1a1f2ad9b40ce2cf7cd18b898f7001d922170d9a583a759b2f101e6ca3c",
+      "url": "https://mit.gov.it/index.php/conseguimento-patente-b"
+    },
+    "newText": {
+      "method": "pdf-bytes",
+      "sha256": "8cbe22adaae6711f9de417a0202fc881e8ae15c01ff1f4199dc20abf9561d10d",
+      "url": "https://www.mit.gov.it/nfsmitgov/files/media/normativa/2026-01/Decreto%20ministeriale%20n.%20294%20del%2017.11.2025.pdf"
+    },
+    "office": {
+      "method": "visible-text-and-document-links",
+      "sha256": "3a8a3ce3e43cd765270433b04e195c4ea27ba210f08d869d4de71e3ba5855fb7",
+      "url": "https://www.dgtno.it/milano-prenotazione-appuntamento-area-patenti/"
+    },
+    "official_index": {
+      "method": "visible-text-and-document-links",
+      "sha256": "136cbfe925798e9817f9505766e60debdd8e9b0f8c7a2ebddf3773ad554541ed",
+      "url": "https://www.ilportaledellautomobilista.it/web/portale-automobilista/listati-quiz-patenti"
+    },
+    "official_pdf": {
+      "method": "pdf-bytes",
+      "sha256": "f065e8bc7bf452e62539e23a632d7002602ef67ea2364f4eb056b243570a3868",
+      "url": "https://www.ilportaledellautomobilista.it/documents/56611/141747402/Conseguimento%2BA-B%2BItaliano.pdf/b45f5841-3e94-4dad-907b-cef3cab7bc79"
+    },
+    "pay": {
+      "method": "visible-text-and-document-links",
+      "sha256": "936e92420ed5d03526e628ebf7aeca35747ded0646cc1bfefea324422960e49c",
+      "url": "https://www.ilportaledellautomobilista.it/web/portale-automobilista/pagamenti-pagopa"
+    },
+    "payhelp": {
+      "method": "visible-text-and-document-links",
+      "sha256": "a6e285c49f5db4a665a75fed386a98b1fd46d59ed82ce8623cf95d1d3c279ef6",
+      "url": "https://www.mit.gov.it/guida-pagamenti-pratiche-motorizzazione-con-pagopa"
+    },
+    "process": {
+      "method": "visible-text-and-document-links",
+      "sha256": "0cb97b7206470b623911b7bb2674c478ea8ed7d0d441b6cb556b59ef91bf0003",
+      "url": "https://www.dgtno.it/conseguimento-della-patente-di-guida-di-categoria-b-b1-be/"
+    },
+    "quiz": {
+      "method": "pdf-bytes",
+      "sha256": "826c75b2b0d5ce9f66d401e1269c6fe855368e67bf80419f2665ee97f85482f2",
+      "url": "https://www.mit.gov.it/nfsmitgov/files/media/normativa/2021-12/circolare_protocollo_%2038460_del_14-12-2021.pdf"
+    },
+    "tt": {
+      "method": "pdf-bytes",
+      "sha256": "9a800dd1b8b122a5cef979a733367a926957e1d21121d01d5850de53785f8d1b",
+      "url": "https://www.ilportaledellautomobilista.it/documents/56611/128846273/TT2112.pdf/826c655d-eba2-465a-8ab8-c618bddf1d4e"
+    },
+    "vehicle": {
+      "method": "visible-text-and-document-links",
+      "sha256": "a7a71766362729811be9760b2d8b4e99ed3161bb5055c4fa47700ee6c7955280",
+      "url": "https://www.dgtno.it/veicoli-per-esercitazioni-ed-esami/"
+    }
+  }
+}

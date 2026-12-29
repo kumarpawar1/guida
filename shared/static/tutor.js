@@ -2,7 +2,7 @@
    Scores describe practice on this device. They do not predict exam success. */
 'use strict';
 const TEN_MIN=600000;
-const causeNames={it:'Italian wording',rule:'Driving rule',slip:'Misread it'};
+const causeNames={it:'Italian wording',rule:'Driving rule',slip:'Misread it',figure:'Figure',sign:'Similar signs',guess:'Guess'};
 function memoryOK(m){
  if(m==null)return undefined;
  if(!Array.isArray(m)||m.length!==8||m.some(v=>!Number.isFinite(v))||
@@ -47,8 +47,8 @@ function activeMode(n){
 }
 function record(n,ok,helped,now=Date.now(),guess=false){
  const p=book(n), independent=ok&&!helped&&!guess;
- p.seen++;p.last=now;p.lastGuess=guess;p.correct+=+ok;p.run=ok?p.run+1:0;
- if(!ok||guess){p.weak=true;p.cause=''}
+ p.seen++;p.helpCount=(p.helpCount||0)+ +!!helped;p.guessCount=(p.guessCount||0)+ +!!guess;p.last=now;p.lastGuess=guess;p.correct+=+ok;p.run=ok?p.run+1:0;
+ if(!ok||guess){p.weak=true;p.cause=guess?'guess':''}
  if(helped&&ok&&!guess)p.assisted=true;
  if(!helped&&!guess){p.solo++;p.won+=+ok;p.gap=!ok&&!!p.assisted}
  if(!ok||guess)p.soloRun=0;
@@ -63,7 +63,9 @@ function reply(guess){
  let r=S.round,n=r.ids[r.i];if(!n||r.answers[n])return;
  const ok=bank[n].a===guess,helped=!!(activeMode(n)===0||r.helped||r.reveal);
  r.answers[n]={guess,ok,helped,unsure:!!r.unsure};
- record(n,ok,helped,Date.now(),!!r.unsure)
+ const now=Date.now(),elapsed=Math.round((now-(r.promptTime||now))/1000);
+ record(n,ok,helped,now,!!r.unsure);
+ if(elapsed>0&&elapsed<=300){const p=S.scores[n];p.seconds=(p.seconds||0)+elapsed;p.timed=(p.timed||0)+1}
 }
 function rateWord(id,ok,help=false,now=Date.now(),selfRated=false){
  const w=S.lex[id]||{run:S.deck[id]?.run||0,tries:0,hits:0};

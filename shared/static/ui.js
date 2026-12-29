@@ -41,9 +41,9 @@ function summary(r){
  <h3 class="spaced">Review answers</h3>${resultList(ids,r.answers)}</section>`
 }
 function progress(){
- const s=stats(all),exams=S.history.filter(e=>wrong(e).length<=3);
- const cards=[['Questions seen',s.seen.toLocaleString('en')+' / '+all.length.toLocaleString('en'),'Unique questions'],['Overall accuracy',percent(s.right,s.total),s.total+(s.total===1?' answer':' answers')],['Independent',percent(s.won,s.solo),s.solo+(s.solo===1?' answer':' answers')+' in Italian'],['Mock exams',exams.length+' / '+S.history.length,'Passed · last 40']];
- return heading('Your progress',btn('export',icon('download',17)+'Export progress','outline'))+`<div class="metrics">${cards.map(c=>`<div class="card pad"><b>${c[0]}</b><div class="number">${c[1]}</div><span class="muted">${c[2]}</span></div>`).join('')}</div>
+ const s=stats(all),officialHistory=S.history.filter(e=>e.ids.every(id=>bank[id].official)),exams=officialHistory.filter(e=>wrong(e).length<=3);
+ const cards=[['Questions seen',s.seen.toLocaleString('en')+' / '+all.length.toLocaleString('en'),'Unique questions'],['Overall accuracy',percent(s.right,s.total),s.total+(s.total===1?' answer':' answers')],['Independent',percent(s.won,s.solo),s.solo+(s.solo===1?' answer':' answers')+' in Italian'],['Mock exams',exams.length+' / '+officialHistory.length,'Passed · last 40']];
+ return heading('Your progress',btn('export',icon('download',17)+'Export progress','outline'))+coachCard()+`<div class="metrics">${cards.map(c=>`<div class="card pad"><b>${c[0]}</b><div class="number">${c[1]}</div><span class="muted">${c[2]}</span></div>`).join('')}</div>
  <div class="columns"><div class="card pad">
  <div class="split"><h2>Topic progress</h2>${pill(s.mastered+' learned')}</div>
  <p class="muted">Answer correctly twice in a row without English help or a marked guess to mark a question learned. Select a topic to practice.</p>

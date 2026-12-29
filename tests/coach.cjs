@@ -1,0 +1,20 @@
+'use strict';
+const assert=require('node:assert/strict'),C=require('../shared/static/coach-core.js'),scenes=require('../shared/static/scenarios.js');
+const groups=require('../shared/content/official-questions.json'),rows=groups.flatMap((g,i)=>g.statements.map(q=>({id:q.number,topic:g.topic,concept:String(g.id),official:true,answer:q.answer==='VERO',it:q.italian_text})));
+rows.push({id:'80000',topic:rows[0].topic,concept:'community',official:false,answer:true,it:'Community'});
+const now=Date.now(),ids=rows.slice(0,30).map(q=>q.id),scores={};
+for(const id of ids)scores[id]={seen:2,solo:2,won:2,soloRun:2,due:now+86400000};
+const e={ids,answers:Object.fromEntries(rows.slice(0,30).map(q=>[q.id,q.answer])),start:now-600000,finished:now-5000,novel:30};
+const old={...e,ids:[...ids.slice(0,29),'80000']};
+assert.equal(C.assess(rows,scores,[e,old],now).excluded,1);
+assert.equal(C.assess(rows,scores,[e],now).total.retained,30);
+assert.equal(C.assess(rows,scores,[e],now).stage,'gather');
+assert.equal(C.assess(rows,scores,[{...e,novel:undefined},e,e],now).freshEvidence,false);
+const plan=C.plan(rows,scores,[e],30,now);assert.equal(new Set(plan).size,30);assert(!plan.includes('80000'));
+for(const q of scenes){assert(rows.some(x=>x.id===q.ref&&x.official),q.id);assert(q.options[q.answer]);assert.equal(q.why.length,2)}
+assert.deepEqual(C.cleanScenario({junction:{tries:2,correct:1},bad:{tries:2,correct:2}},['junction']),{junction:{tries:2,correct:1}});
+(async()=>{const state={version:1,scores:{'18924':{seen:2}},scenes:{junction:{tries:2,correct:1}}},password='synthetic local test passphrase';
+ const a=JSON.parse(await C.seal(state,password)),b=JSON.parse(await C.seal(state,password));assert.notEqual(a.salt,b.salt);assert.notEqual(a.iv,b.iv);assert.deepEqual(await C.open(a,password),state);
+ await assert.rejects(C.open(a,'incorrect passphrase'));const bad={...a,ciphertext:(a.ciphertext[0]==='A'?'B':'A')+a.ciphertext.slice(1)};await assert.rejects(C.open(bad,password));await assert.rejects(C.open({...a,iterations:1},password));
+ console.log('PASS official-only coach plan, concept evidence, old mock exclusion, seven scenario references, encrypted backup roundtrip, wrong password and tamper rejection');
+})().catch(err=>{console.error(err);process.exitCode=1});

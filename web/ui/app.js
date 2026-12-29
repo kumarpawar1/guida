@@ -12,6 +12,7 @@ function settings(){
  <p class="muted small">Enhanced figures include study redraws. Tap to zoom or compare with the original. Timed exams always use the originals on white.</p>
  <h3 class="spaced">Progress & backups</h3><p class="muted">Study progress stays in this browser. Licence records are separate and excluded from this backup. Export a copy before switching devices or clearing browser data. Import a Guida backup or the question history from a PhysyApps .patente file.</p>
  <div class="buttons">${btn('export',icon('download',17)+'Export','outline')}<label class="outline file">${icon('upload',17)}Import<input type="file" id="import" accept=".json,.patente,application/json"></label></div>
+ ${btn('coach:backup','Encrypted transfer / Backup cifrato','outline full')}
  ${window.OFFLINE?'':'<a class="list-btn" href="Guida.zip" download>Offline app & source '+icon('download',17)+'</a>'}
  ${btn('about','About Guida & sources'+icon('chevron-right',17),'list-btn')}`)
 }
@@ -20,23 +21,22 @@ function about(){
  <p><a href="https://github.com/kumarpawar1/guida" target="_blank" rel="noopener">Guida on GitHub · Codice sorgente</a></p>
  <p>Guida is an independent study app adapted from <a target="_blank" rel="noopener" href="${SOURCE}">Patente B for Americans</a> by Philip J. Grandinetti and PhysyApps. Adapted 26 December 2026 with a new interface, bilingual drills and adaptive review using FSRS-7.</p>
  <p>The 7,020 Italian questions and keys were checked against the 30 October 2026 A/B list from the <a target="_blank" rel="noopener" href="${PORTAL}">Italian Ministry of Infrastructure and Transport</a>. 50 independent practice questions remain available for study only. Mock exams use ministry questions and exact ministry illustrations. English translations, explanations and study guidance use AI-assisted material. They can contain mistakes. Follow the official Italian text and your instructor’s guidance.</p>
- <p>Guida Web 4.2.0 · Milan pilot. My licence helps you prepare your own application. Confirm appointments, eligibility, certificates and results with the appropriate office or practitioner. Review current official requirements before acting.</p>
+ <p>Guida Web 5.0.0 · Milan pilot. My licence helps you prepare your own application. Confirm appointments, eligibility, certificates and results with the appropriate office or practitioner. Review current official requirements before acting.</p>
  <p>Progress is stored locally. Speech uses your browser’s Italian voices and can depend on your device or internet connection.</p>
  <p>Video links and chapter times come from <a href="${playlistLink}" ${androidVideo()?'':'target="_blank" rel="noopener"'}>Patente B Teoria Bilingue on YouTube</a>. Chapters are related study material. Playback requires internet and opens YouTube’s player. Chapter selections and watched status are saved locally. Videos and subtitles remain with their uploader.</p>
  <p>Code © 2026 PhysyApps and Guida contributors, AGPL-3.0-or-later, without warranty. Adapted learning content under <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>. Ministry material and third-party illustrations retain their own terms.</p>
  <p class="links"><a href="legal/pdf-lib.txt" target="_blank">PDF library</a> · <a href="legal/Licensing.txt" target="_blank">Licensing</a> · <a href="legal/AGPL.txt" target="_blank">AGPL</a> · <a href="legal/Image-credits.txt" target="_blank">Figure credits</a> · <a href="legal/Figure-provenance.json">Per-image sources</a> · <a href="legal/Official-source.json">Official bank source</a> · <a href="legal/Lucide.txt" target="_blank">Lucide</a> · <a href="legal/FSRS.txt" target="_blank">FSRS</a> · <a href="legal/SRS-kit.txt" target="_blank">SRS Kit</a> · <a href="assets/OFL.txt" target="_blank">DM Sans</a> · <a href="data/audit.json" target="_blank">Data check</a></p>
  ${window.OFFLINE?'<p>Corresponding source is in the accompanying dist and scripts folders.</p>':'<a class="primary full" href="Guida.zip" download>Download the offline app & source</a>'}`,true)
 }
-function exportData(){
- const blob=new Blob([JSON.stringify(S)],{type:'application/json'}),a=document.createElement('a');
+function exportData(data=JSON.stringify(S)){
+ const blob=new Blob([data],{type:'application/json'}),a=document.createElement('a');
  a.href=URL.createObjectURL(blob);a.download='Guida-'+day()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
 }
 async function importFile(file){
  if(!file)return;
  try{
   if(file.size>15e6)throw Error();
-  pendingBackup=restore(JSON.parse((await file.text()).replace(/^\uFEFF/,'')));
-  modal('Restore progress?',`<p>This file contains ${Object.keys(pendingBackup.scores).length} practiced questions, ${Object.keys(pendingBackup.deck).length} saved words and ${pendingBackup.history.length} exams.</p><p>Restoring replaces the current progress on this device.</p><div class="buttons">${btn('export','Back up current data','outline')}${btn('restore','Replace progress','primary')}</div>`)
+  offerRestore(JSON.parse((await file.text()).replace(/^\uFEFF/,'')));
  }catch{pendingBackup=null;modal('Could not read this backup','<p>Choose an unmodified Guida JSON or a compatible PhysyApps progress file. Your progress is unchanged.</p>')}
 }
 function speak(text,rate=S.rate){
@@ -77,6 +77,7 @@ function act(value,el){
  if(tick())return;
  if(e&&!['examGo','examAnswer','flag','submit','finish','close','zoom','nav'].includes(action)){toast('Finish the timed exam first.');return}
  if(action==='journey'){Journey.handle(arg,el);return}
+ if(coachAction(action,arg))return;
  if(videoAction(action,arg))return;
  if(tutorAction(action,arg)||drillAction(action,arg,el))return;
  switch(action){
@@ -98,13 +99,13 @@ function act(value,el){
  case 'restore':
   if(pendingBackup){training=false;deckSession=null;S=pendingBackup;inputIssue=false;pendingBackup=null;if(!S.round)newRound();go(S.exam?3:0);tick()}break;
  case 'speak':speak(el.dataset.speech);break;
- case 'source':modal('Question '+arg,`<p>${esc(topics[bank[arg].t].topic)}</p><p>Italian A/B theory list · September 2026</p><a href="${PORTAL}" target="_blank" rel="noopener">View the Ministry’s question lists</a>`);break;
+ case 'source':modal('Question '+arg,`<p>${esc(topics[bank[arg].t].topic)}</p><p>Italian A/B theory list · 30 October 2026</p><a href="${PORTAL}" target="_blank" rel="noopener">View the Ministry’s question lists</a>`);break;
  case 'guideMode':S.mode=[3,0,1,2][i];r.reveal=r.extraHelp=false;render();break;
  case 'reveal':r.reveal=r.helped=true;render();break;
  case 'answer':grade(!!i);break;
  case 'next':
   if(locked||!r.answers[n])break;
-  r.i++;r.unsure=r.extraHelp=r.reveal=r.helped=false;go(0);break;
+  r.i++;r.promptTime=Date.now();r.unsure=r.extraHelp=r.reveal=r.helped=false;go(0);break;
  case 'bookmark':case 'later':
   {let id=arg||n;if(action==='bookmark'&&S.stars[id])delete S.stars[id];else S.stars[id]=true;
   if(page===3||$('#modal').open){save();el.outerHTML=bookmark(id)}else render();

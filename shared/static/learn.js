@@ -5,7 +5,7 @@ let vtab=0,search='',limit=40,deckSession=null;
 function learn(){
  if(tab===0&&topicId>=0)return lesson();
  if(tab===3&&driving>=0)return drive();
- return heading('Lessons',courseTabs())+[theory,language,numbers,drives,videoLibrary][tab]()
+ return heading('Lessons',courseTabs())+[theory,language,numbers,drives,videoLibrary,()=>'<div class="card pad">'+btn('coach:scenes','Start scenarios / Inizia scenari','primary full')+'</div>'][tab]()
 }
 function theory(){
  return atlas.shelf()+`<div class="tile-grid">${ORDER.map(i=>{
