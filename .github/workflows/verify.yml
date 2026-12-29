@@ -13,8 +13,8 @@ concurrency:
 jobs:
   web:
     name: Course, web and MCP
-    runs-on: ubuntu-latest
-    timeout-minutes: 22
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -26,19 +26,35 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.12'
-      - run: |
-          python -m pip install -r tests/requirements.txt
-          python -m playwright install --with-deps chromium --only-shell
-          python -m playwright install --with-deps webkit
+      - name: Install pinned Python dependencies
+        timeout-minutes: 5
+        run: python -m pip install -r tests/requirements.txt
+      - name: Install Chromium and WebKit system libraries
+        timeout-minutes: 12
+        run: python -m playwright install-deps chromium webkit
+      - name: Install pinned browser engines
+        timeout-minutes: 5
+        env:
+          PLAYWRIGHT_DOWNLOAD_CONNECTION_TIMEOUT: 120000
+        run: |
+          python -m playwright install chromium --only-shell
+          python -m playwright install webkit
+      - name: Validate data and build web
+        run: |
           python tests/safety.py --index
           python tests/watch.py
           node tests/coach.cjs
           python scripts/assemble.py
           bash scripts/build-web.sh
           python tests/check.py --public
-          python tests/browser.py
-          GUIDA_BROWSER=webkit python tests/browser.py
-      - run: |
+      - name: Chromium end-to-end
+        timeout-minutes: 5
+        run: python -u tests/browser.py
+      - name: WebKit end-to-end
+        timeout-minutes: 5
+        run: GUIDA_BROWSER=webkit python -u tests/browser.py
+      - name: Verify MCP and produce packages
+        run: |
           npm ci --prefix mcp --ignore-scripts --no-audit --no-fund
           npm audit --prefix mcp --audit-level=moderate
           npm run prepare:data --prefix mcp

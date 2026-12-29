@@ -31,12 +31,12 @@ with tempfile.TemporaryDirectory() as tmp,sync_playwright() as pw:
  browser=getattr(pw,engine).launch(executable_path=(os.getenv('CHROMIUM') or None) if engine=='chromium' else None,headless=True)
  for width in [360,1280]:
   mobile={'user_agent':pw.devices['iPhone 13']['user_agent']} if engine=='webkit' and width<500 else {}
-  ctx=browser.new_context(viewport={'width':width,'height':820},is_mobile=width<500,has_touch=width<500,**mobile)
+  ctx=browser.new_context(viewport={'width':width,'height':820},is_mobile=width<500,has_touch=width<500,reduced_motion='reduce',**mobile)
   p=ctx.new_page()
   errors=[]
   p.on('pageerror',lambda e:errors.append(str(e)))
   p.on('console',lambda msg:errors.append(msg.text) if msg.type=='error' else None)
-  p.set_default_timeout(12000)
+  p.set_default_timeout(30000)
   try:
    p.goto(base)
    assert "script-src 'self'" in p.locator('meta[http-equiv="Content-Security-Policy"]').get_attribute('content')
@@ -48,7 +48,19 @@ with tempfile.TemporaryDirectory() as tmp,sync_playwright() as pw:
      raise ValueError('overflow')
     assert sizes[0]<=sizes[1]+1,(sizes,p.url)
    layout()
-   def hit(action):p.locator('[data-act="'+action+'"]').first.click()
+   def hit(action):
+    # The header is recreated on every render. On a slow desktop runner,
+    # returning from a long journey screen can leave the viewport scrolling
+    # while image layout settles. Target the actual navigation bar and wait
+    # for the real transition rather than forcing a click or dispatching JS.
+    if action.startswith('nav:'):
+     p.evaluate('window.scrollTo(0,0)')
+     target=p.locator('#head nav [data-act="'+action+'"]')
+     target.wait_for(state='visible')
+     target.click(timeout=30000)
+     p.wait_for_function("a=>document.querySelector('#head nav [data-act=\"'+a+'\"]')?.getAttribute('aria-current')==='page'",arg=action)
+    else:
+     p.locator('[data-act="'+action+'"]').first.click()
    hit("answer:1")
    p.wait_for_selector('#feedback')
    assert p.locator('#feedback [lang=it]').count()>0
@@ -80,9 +92,11 @@ with tempfile.TemporaryDirectory() as tmp,sync_playwright() as pw:
     p.wait_for_timeout(80)
     layout()
    hit('nav:1')
-   p.wait_for_function("document.querySelector('#app').innerText.length>120")
+   p.wait_for_selector("#app .subnav")
+   p.wait_for_function("location.hash===''")
    layout()
    hit('nav:3')
+   p.wait_for_function("document.title.startsWith('Mock exam')")
    layout()
    hit('nav:0')
    assert p.locator('#feedback').count()==1
@@ -104,7 +118,7 @@ with tempfile.TemporaryDirectory() as tmp,sync_playwright() as pw:
    assert not errors,errors[:5]
    print('PASS '+engine,width,'quiz, feedback, IT, layout, offline reload ('+('server disconnect' if engine=='webkit' else 'network emulation')+'), journeys, study, exams, reconnect',len(assets))
   except Exception:
-   print('Failed at',p.url,errors[:6],p.inner_text('body')[:250])
+   print('Failed at',engine,width,p.url,errors[:6],p.inner_text('body')[:250],flush=True)
    raise
   finally:
    Static.blocked=False
