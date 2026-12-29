@@ -1,3 +1,5 @@
+Guida 4.2.0 — audit update. See Figure-provenance.json for every shipped image and Official-source.json for the Ministry source. The historical credits below describe the original study artwork; some original assets are replaced or excluded in this edition. Original Ministry figures are used in timed exams.
+
 # Image credits
 
 Guida 2.1 artwork

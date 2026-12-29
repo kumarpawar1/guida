@@ -12,17 +12,17 @@ function settings(){
  <p class="muted small">Enhanced figures include study redraws. Tap to zoom or compare with the original. Timed exams always use the originals on white.</p>
  <h3 class="spaced">Progress & backups</h3><p class="muted">Your progress stays on this device. To move it from the web app, choose Export there and import the JSON file here. You can also import question history from a PhysyApps .patente file.</p>
  <div class="buttons">${btn('export',icon('download',17)+'Export','outline')}${btn('importBackup',icon('upload',17)+'Import','outline')}</div>
- <p class="muted small">Guida for Android · Version 4.0.0<br>For pronunciation, install an offline Italian voice in Android’s text-to-speech settings.</p>
+ <p class="muted small">Guida for Android · Version 4.2.0<br>For pronunciation, install an offline Italian voice in Android’s text-to-speech settings.</p>
  ${btn('about','About Guida & sources'+icon('chevron-right',17),'list-btn')}`)
 }
 function about(){
  modal('About Guida',`<h3>Patente B · English & Italian</h3>
  <p>Guida is an independent study app adapted from <a rel="noopener" href="${SOURCE}">Patente B for Americans</a> by Philip J. Grandinetti and PhysyApps. Adapted 26 December 2026 with a new interface, bilingual drills and adaptive review using FSRS-7.</p>
- <p>The 7,020 Italian questions and keys were checked against the September 2026 A/B list from the <a rel="noopener" href="${PORTAL}">Italian Ministry of Infrastructure and Transport</a>. English translations, explanations and study guidance use AI-assisted material. They can contain mistakes. Follow the official Italian text and your instructor’s guidance.</p>
+ <p>The 7,020 Italian questions and keys were checked against the 30 October 2026 A/B list from the <a rel="noopener" href="${PORTAL}">Italian Ministry of Infrastructure and Transport</a>. 50 independent practice questions remain available for study only. Mock exams use ministry questions and exact ministry illustrations. English translations, explanations and study guidance use AI-assisted material. They can contain mistakes. Follow the official Italian text and your instructor’s guidance.</p>
  <p>Progress is stored locally. Pronunciation uses an offline Italian voice from your Android text-to-speech service. Lessons, figures and practice work offline. The YouTube app or your browser handles video playback and captions.</p>
  <p>Video links and chapter times come from <a href="${playlistLink}" ${androidVideo()?'':'target="_blank" rel="noopener"'}>Patente B Teoria Bilingue on YouTube</a>. Chapters are related study material. Playback needs internet. Choose YouTube or Browser in Lessons → Videos. Chapter selections and watched status are saved locally. Videos and subtitles remain with their uploader.</p>
  <p>Code © 2026 PhysyApps and Guida contributors, AGPL-3.0-or-later, without warranty. Adapted learning content under <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="noopener">CC BY-SA 4.0</a>. Ministry material and third-party illustrations retain their own terms.</p>
- <p class="links"><a href="legal/Licensing.txt">Licensing</a> · <a href="legal/AGPL.txt">AGPL</a> · <a href="legal/Image-credits.txt">Figure credits</a> · <a href="legal/Lucide.txt">Lucide</a> · <a href="legal/FSRS.txt">FSRS</a> · <a href="legal/SRS-kit.txt">SRS Kit</a> · <a href="assets/OFL.txt">DM Sans</a> · <a href="data/audit.json">Data check</a></p>
+ <p class="links"><a href="legal/Licensing.txt">Licensing</a> · <a href="legal/AGPL.txt">AGPL</a> · <a href="legal/Image-credits.txt">Figure credits</a> · <a href="legal/Figure-provenance.json">Per-image sources</a> · <a href="legal/Official-source.json">Official bank source</a> · <a href="legal/Lucide.txt">Lucide</a> · <a href="legal/FSRS.txt">FSRS</a> · <a href="legal/SRS-kit.txt">SRS Kit</a> · <a href="assets/OFL.txt">DM Sans</a> · <a href="data/audit.json">Data check</a></p>
  <p>The complete Android source accompanies the installer in Guida-Android-Source.zip.</p>`,true)
 }
 function exportData(){GuidaAndroid.exportProgress(JSON.stringify(S))}
@@ -102,7 +102,7 @@ function act(value,el){
  case 'unaided':S.mode=2;start('custom',r.ids,'Italian review');break;
  case 'report':modal('This round',summary(r),true);break;
  case 'extra':openPlate(arg);break;
- case 'zoom':openPlate(bank[arg].img,'Question '+arg,!!e);break;
+ case 'zoom':{const q=bank[arg];openPlate(questionImageSource(q,!!e),'Question '+arg,!!e,q.examImg);break;}
  case 'compare':compare(bank[arg]);break;
  case 'allTerms':termList=arg;openWord=-1;modal('Key words',[...new Set(tokens(bank[arg]).map(x=>x.id))].map(wordRow).join(''));break;
  case 'hint':case 'word':if(page===0&&n&&!r.answers[n])r.helped=true;save();openWord=i;wordPopup(i);break;

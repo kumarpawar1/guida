@@ -155,13 +155,13 @@ const Journey=(()=>{
   return box(o.name,`<b>${esc(o.address)}</b>`+contact(o)+note(o.hours)+note('For applications book Area Patenti online. For tests ask the desk for the current channel and bring the full file. Milan lists foglio rosa collection without appointment. Check the day and counter first.~Per domande prenota online Area Patenti. Per esami chiedi il canale aggiornato e porta la pratica completa. A Milano il ritiro del foglio rosa è indicato senza appuntamento. Verifica prima giorno e sportello.')+links(['office','book','addressMI','contact','hours','directory','docs','process']))
  }
  function mocks(){
-  const tests=S.history.slice(0,5),miss=tests.map(wrong),pool=miss.flat(),scores={};
+  const tests=S.history.filter(e=>e.ids.every(n=>bank[n]?.official)).slice(0,5),miss=tests.map(wrong),pool=miss.flat(),scores={};
   pool.forEach(n=>{const i=bank[n].t;scores[i]=(scores[i]||0)+1});
   return {tests,miss,pool:[...new Set(pool)],ordered:Object.entries(scores).sort((a,b)=>b[1]-a[1]).slice(0,3)}
  }
  function revision(){
   const {tests,miss,pool,ordered}=mocks(),passed=miss.filter(x=>x.length<=3).length;
-  return box('Theory readiness~Preparazione teoria',note('Guida uses your five most recent mocks. Three passes in a row is a practice target, never a prediction.~Guida usa le ultime cinque simulazioni. Tre prove superate di fila sono un obiettivo di studio, mai una previsione.')+
+  return box('Theory readiness~Preparazione teoria',note('Guida uses your five most recent official-bank mocks. Three passes in a row is a practice target, never a prediction.~Guida usa le ultime cinque simulazioni. Tre prove superate di fila sono un obiettivo di studio, mai una previsione.')+
    (tests.length?`<strong>${passed} / ${tests.length} ${tr('passed~superate')}</strong>`+row(miss.map(m=>pill(m.length+' '+t('errors~errori'))).join(''))+note(tests.length>=3&&miss.slice(0,3).every(m=>m.length<=3)?'Target reached. Repeat under exam conditions.~Obiettivo raggiunto. Ripeti in condizioni d’esame.':'Practise your weak topics and try again.~Ripassa i punti deboli e riprova.'):note('Start with a timed mock to reveal weak areas.~Inizia con una simulazione a tempo per individuare i punti deboli.'))+
    ordered.map(([i,num],j)=>`<div class="jline jsep"><div>${tr('Day~Giorno')} ${j+1} · ${esc(s.lang?topics[i].it:topics[i].name)}<small>${num} ${tr('missed~errori')}</small></div>${B('study-'+i,'Review~Ripassa','jl')}</div>`).join('')+
    note('Study one topic a day, redo missed questions and take the next mock without hints.~Studia un argomento al giorno, ripeti gli errori e fai la simulazione successiva senza aiuti.')+

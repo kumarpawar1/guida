@@ -2,20 +2,30 @@
   "manifest_version": "0.3",
   "name": "guida-patente-b",
   "display_name": "Guida · Patente B",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Milan private licence guidance and study. Practise Italian driving theory with illustrated questions, bilingual feedback and timestamped video lessons.",
-  "long_description": "Use the Guida 4.0.0 course to practise Vero or Falso, study an illustrated topic in Italian and English, look up vocabulary and review a mock exam. Works locally with no Guida login. The server has no access to Android history.",
-  "author": { "name": "Guida contributors" },
+  "long_description": "Practise the current 7,020-question official A/B bank with bilingual explanations, 50 additional practice exercises, illustrated topics, video lessons and Milan licence guidance. Local use without an account. No access to Android history.",
+  "author": {
+    "name": "Guida contributors"
+  },
   "icon": "icon.png",
   "server": {
     "type": "node",
     "entry_point": "dist/server.cjs",
     "mcp_config": {
       "command": "node",
-      "args": ["${__dirname}/dist/server.cjs", "--stdio"]
+      "args": [
+        "${__dirname}/dist/server.cjs",
+        "--stdio"
+      ]
     }
   },
   "license": "AGPL-3.0-or-later",
   "tools_generated": true,
-  "keywords": ["patente", "italiano", "driving", "education"]
+  "keywords": [
+    "patente",
+    "italiano",
+    "driving",
+    "education"
+  ]
 }

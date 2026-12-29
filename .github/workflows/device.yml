@@ -1,0 +1,57 @@
+name: Test on Android emulator
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/device.yml'
+      - 'android/tests/**'
+      - 'android/app/src/main/java/**'
+      - 'android/scripts/build-tests.sh'
+      - 'scripts/emulator.sh'
+permissions:
+  contents: read
+concurrency:
+  group: device-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  device:
+    name: Android 15 device checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Configure SDK and Gradle
+        env:
+          GRADLE_BASE: ${{ runner.temp }}/gradle
+        run: bash scripts/sdk.sh
+      - name: Build Community and its instrumentation
+        run: |
+          python3 scripts/assemble.py
+          gradle --no-daemon -p android :app:assembleRelease
+          d=$(mktemp -d)
+          trap 'rm -rf "$d"' EXIT
+          export GUIDA_KEYSTORE="$d/test.p12" GUIDA_ALIAS=guida GUIDA_PASSWORD_FILE="$d/test.pass"
+          umask 077
+          openssl rand -hex 16 >"$GUIDA_PASSWORD_FILE"
+          keytool -genkeypair -alias guida -keyalg RSA -keysize 2048 -validity 2 -dname CN=Test \
+            -keystore "$GUIDA_KEYSTORE" -storepass:file "$GUIDA_PASSWORD_FILE" -noprompt
+          bash android/scripts/build-tests.sh
+          apksigner sign --ks "$GUIDA_KEYSTORE" --ks-key-alias guida --ks-pass "file:$GUIDA_PASSWORD_FILE" \
+            --out android/build/manual/Guida-device.apk android/app/build/outputs/apk/release/app-release-unsigned.apk
+          apksigner verify android/build/manual/Guida-device.apk
+      - name: Run with a fresh disposable emulator
+        run: bash scripts/emulator.sh
+      - name: Save synthetic screenshots
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: android-screens
+          path: ${{ runner.temp }}/screens/*.png
+          retention-days: 3
+          if-no-files-found: ignore

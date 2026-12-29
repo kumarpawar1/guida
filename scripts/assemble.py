@@ -19,8 +19,8 @@ def course():
   statements=[]
   for ok,it,en in [(True,ti,te),(False,fi,fe)]:
    statements.append(dict(number=str(80000+i*2+int(not ok)), italian_text=it, english_translation=en,
-      answer='VERO' if ok else 'FALSO',explanation_it=wi,explanation=we))
-  result.append(dict(id=int(svg) if svg!='-' else 9000+i,topic=topics[i],
+      answer='VERO' if ok else 'FALSO',explanation_it=wi,explanation=we,official=False))
+  result.append(dict(id=90000+i,topic=topics[i],
      image='domandeb_images/'+svg+'.svg' if svg!='-' else None,statements=statements))
  assert [c['topic'] for c in result]==topics and len(topics)==25
  return result
@@ -41,20 +41,13 @@ def assemble(private=None,clients_only=False):
   with zipfile.ZipFile(private) as z:
    extras={name:z.read('Guida/app/src/main/assets/'+name) for name in ['plates.js','data/study.json','data/bank.json','data/TT2112.pdf','data/figures.json','data/audit.json']}
  else:
-  extras={'data/bank.json':package(course()),'data/audit.json':package({'source':'Guida contributors','type':'Bilingual practice, independently written','excluded':[]})}
+  official=json.loads((ROOT/'shared/content/official-questions.json').read_text())
+  extras={'data/bank.json':package(official+course()),'data/audit.json':(ROOT/'shared/content/official-source.json').read_bytes()}
  for dest,overlay in [(A,'android/ui'),(W,'web/ui')]:
   sync(dest,overlay)
   for key,value in extras.items():(dest/key).write_bytes(value)
   if not private:
-   lines=(dest/'app.js').read_text().splitlines()
-   lines=[' <p>Guida Community · Independent bilingual exercises. These are practice questions, not official exam items. Esercizi bilingui indipendenti. Consulta il Portale per i quesiti ministeriali.</p>' if '<p>The 7,020' in l else l for l in lines]
-   (dest/'app.js').write_text('\n'.join(lines).replace('Italian A/B theory list · September 2026','Guida Community · Practice / Esercizio').replace("The complete Android source accompanies the installer in Guida-Android-Source.zip.","Source is available on the same release page as this APK.")+'\n')
-   p=dest/'practice.js'
-   page=p.read_text()
-   pos=page.index("$('#app').innerHTML=")
-   page=page[:pos]+page[pos:].replace("$('#app').innerHTML=","$('#app').innerHTML=(!S.exam&&page===0?'<div class=\"community-note\">Community · Independent practice / Esercizi non ministeriali</div>':'')+",1)
-   p.write_text(page)
-   (dest/'styles.css').open('a').write('\n.community-note{text-align:center;font-size:.81rem;padding:8px 0;opacity:.85;font-weight:600}\n')
+   patch(dest/'app.js','The complete Android source accompanies the installer in Guida-Android-Source.zip.',"<a href='https://github.com/kumarpawar1/guida/releases' rel='noopener'>Download source · Codice sorgente</a>") if dest==A else None
    if dest==A:
     patch(dest/'journey-pdf.js','if(db.sources.tt.url!==baseLink)',"return note('Download the official TT2112 and follow the field guide. A blank form is not bundled with Community. Use the web edition to fill your own matching copy.~Scarica il TT2112 dal Portale. Nella versione web puoi compilare la tua copia compatibile.')+links(['tt']);\n  if(db.sources.tt.url!==baseLink)")
     patch(dest/'journey.js','Fill TT2112~Compila TT2112','Get TT2112~Scarica TT2112')
@@ -70,7 +63,7 @@ def assemble(private=None,clients_only=False):
   return bytes
  }
  async function create(ctx){""")
-  (dest/'data/edition.json').write_bytes(package({'edition':'personal' if private else 'community','version':'4.1.0','officialBank':bool(private)}))
+  (dest/'data/edition.json').write_bytes(package({'edition':'personal' if private else 'community','version':'4.2.0','officialBank':True,'officialQuestions':7020,'additionalPractice':0 if private else 50}))
   if not private:patch(dest/'core.js',"STORE='guida.v1'","STORE='guida.community.v1'")
  if not private:patch(W/'journey-browser.js',"dbName='guida.licence.v1'","dbName='guida.community.licence.v1'")
  if clients_only:return

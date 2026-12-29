@@ -13,8 +13,8 @@ const figures=require('../notices/Figure-map.json');
 const index=new Map(d.rows.map(q=>[q.id,q]));
 test('all prompts, keys, translations, section and chapter IDs match the course',()=>{
  const ids=new Set(d.sections.map(s=>s.section)),videos=new Set(d.clips.map(c=>c.chapter));
- assert.equal(index.size,full?7020:50);
- assert.equal(d.rows.filter(q=>q.figure).length,full?3919:14);
+ assert.equal(index.size,edition.officialQuestions+edition.additionalPractice);
+ assert.equal(d.rows.filter(q=>q.official&&q.exam_figure).length,3919);
  assert.equal(ids.size,283);
  assert.equal(videos.size,265);
  assert.equal(e.video({}).chapters.length,31);
@@ -43,7 +43,7 @@ test('all prompts, keys, translations, section and chapter IDs match the course'
  }
 });
 test('all referenced figures and 283 lesson diagrams are readable PNGs',()=>{
- const ids=new Set(d.rows.map(q=>q.figure).filter(Boolean));
+ const ids=new Set(d.rows.flatMap(q=>[q.figure,q.exam_figure]).filter(Boolean));
  for(const s of d.sections){
   const item=e.lesson({section_id:s.section});assert.ok(item.video&&item.blocks.length&&item.labels.length);ids.add(s.figure)
  }
@@ -58,6 +58,7 @@ test('25 topics, no duplicate questions, blank answers and Guida pass boundary',
   const m=e.mock(),ids=m.question_ids;
   assert.equal(m.seconds,1200);assert.equal(m.max_errors,3);assert.equal(ids.length,30);
   assert.equal(new Set(ids.map(id=>index.get(id).it)).size,30);
+  assert.ok(ids.every(id=>index.get(id).official));
   assert.equal(new Set(ids.map(id=>index.get(id).topic)).size,25);
   const keys=ids.map(id=>index.get(id).key[0]).join('');
   for(const n of [0,3,4,30]){

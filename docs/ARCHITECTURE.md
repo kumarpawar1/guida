@@ -3,7 +3,7 @@
 ```mermaid
 flowchart TD
   R[Shared rules and lessons] --> B[Reviewed assembly]
-  E[Community exercises] --> B
+  E[Official bank and original exercises] --> B
   P[Optional local archive] --> I[Isolated personal build]
   R --> I
   B --> C[Validate both clients]

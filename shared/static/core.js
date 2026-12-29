@@ -2,7 +2,7 @@
 'use strict';
 const TITLES=[['Information signs','Segnali di indicazione',4267],['Mandatory signs','Segnali di obbligo',4151],['Warning signs','Segnali di pericolo',4057],['Prohibition signs','Segnali di divieto',4105],['Priority signs','Segnali di precedenza',4191],['Roadworks','Segnali temporanei',4330],['Road markings','Segnaletica orizzontale',4210],['Additional panels','Pannelli integrativi',4349],['Following distance','Distanza di sicurezza'],['Overtaking','Sorpasso'],['Speed limits & rail crossings','Velocità e passaggi a livello'],['Stopping & parking','Fermata e sosta'],['Traffic rules & manoeuvres','Norme di circolazione'],['Lights & dashboard','Luci e spie',4581],['Traffic lights & police','Semafori e agenti',4240],['Roads, vehicles & duties','Strade, veicoli e doveri',4003],['Fitness to drive & first aid','Idoneità e primo soccorso'],['Accident prevention','Prevenzione degli incidenti'],['Safety equipment','Dispositivi di sicurezza'],['Vehicle maintenance','Manutenzione del veicolo'],['Motorways & breakdowns','Autostrade e avaria'],['Licences & documents','Patenti e documenti'],['Insurance & liability','Assicurazione e responsabilità'],['Fuel & environment','Consumi e ambiente'],['Junctions & right of way','Precedenza agli incroci',4448]]
 const ORDER=[15,2,3,1,4,0,5,7,6,14,10,8,12,24,9,11,20,13,18,19,17,16,21,22,23];
-const MODES=['Bilingual','Italian first','Italian only','Guided'],SETS={mix:'Mixed topics',due:'Due for review',errors:'Mistakes',saved:'Bookmarks',gaps:'Language gaps',wording:'Italian wording',rule:'Driving rules'};
+const MODES=['Bilingual','Italian first','Italian only','Guided'],SETS={mix:'Mixed topics',due:'Due for review',errors:'Mistakes',saved:'Bookmarks',gaps:'Language gaps',wording:'Italian wording',rule:'Driving rules',community:'Independent exercises / Esercizi originali'};
 const DAY=86400000,STORE='guida.v1';
 let bank=Object.create(null),all=[],topics=[],figures,study,words,lookup,lessons=[],S;
 function setup(src){
@@ -12,7 +12,7 @@ function setup(src){
   const t=topics.find(t=>t.topic===c.topic);
   for(let a of c.statements){
    const n=a.number;
-   bank[n]={n,t:t.i,card:c.id,base:c.base_id||c.id,img:c.image,it:a.italian_text,en:a.english_translation,a:a.answer==='VERO',why:a.explanation,perche:a.explanation_it,clause:a.clause?.text,warning:a.warn,warnIt:a.warn_it};
+   bank[n]={n,t:t.i,card:c.id,base:c.base_id||c.id,img:c.image,examImg:a.exam_image===undefined?c.image:a.exam_image,official:a.official!==false,it:a.italian_text,en:a.english_translation,a:a.answer==='VERO',why:a.explanation,perche:a.explanation_it,clause:a.clause?.text,warning:a.warn,warnIt:a.warn_it};
    t.ids.push(n);all.push(n)
   }
  }
@@ -91,6 +91,7 @@ function book(n){return S.scores[n]||{seen:0,correct:0,run:0,solo:0,won:0}}
 function subset(key){
  const now=Date.now();
  if(key==='mix')return all;
+ if(key==='community')return all.filter(n=>!bank[n].official);
  if(key==='due')return all.filter(n=>book(n).due<=now);
  if(key==='errors')return all.filter(n=>book(n).weak);
  if(key==='wording'||key==='rule')return all.filter(n=>book(n).weak&&book(n).cause===(key==='rule'?'rule':'it'));

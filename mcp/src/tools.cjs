@@ -15,9 +15,9 @@ const section=part.describe('Study topic.section from list_topics, e.g. 16.3.');
 const query=z.string().trim().min(1).max(100).describe('Short keyword or phrase in Italian or English.');
 const answer=z.string().trim().regex(/^(?:vero|falso|v|f|true|false)$/i).describe('The learner’s actual answer. VERO or FALSO.');
 const limit=z.number().int().min(1).max(15).optional();
-const instructions='Use list_topics for course scope. Community uses independent practice questions. Never request identifiers or government credentials. Guida is a bilingual Italian Patente B study aid. Use get_question, include its picture and wait for an answer. Use check_answer only after a response. Give a brief Italian explanation followed by simple English. Use exact returned links. Keep personal notes in the conversation. This practice server cannot read or change Android history. The data is a snapshot, not an official exam service.';
+const instructions='Use list_topics for course scope. Guida contains the official October 2026 A/B bank and 50 independent practice-only questions. Mock exams use official questions. Never request identifiers or government credentials. Guida is a bilingual Italian Patente B study aid. Use get_question, include its picture and wait for an answer. Use check_answer only after a response. Give a brief Italian explanation followed by simple English. Use exact returned links. Keep personal notes in the conversation. This practice server cannot read or change Android history. The data is a snapshot, not an official exam service.';
 function makeServer(){
- const server=new McpServer({name:'guida-patente-b',version:'1.1.0',title:'Guida · Patente B'},{instructions});
+ const server=new McpServer({name:'guida-patente-b',version:'1.2.0',title:'Guida · Patente B'},{instructions});
  server.registerResource('guida-practice',cardUri,{mimeType:mime,description:'Interactive Italian true/false practice card.'},
    async uri=>({contents:[{uri:uri.href,mimeType:mime,text:html,_meta:{ui:{prefersBorder:true,csp:{connectDomains:[],resourceDomains:[]}}}}]}));
  server.registerResource('guida-study-guide','guida://course/guide',{mimeType:'text/markdown',description:'Tutor workflow, study modes and limitations.'},

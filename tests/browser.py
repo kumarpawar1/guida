@@ -2,7 +2,7 @@
 from playwright.sync_api import sync_playwright
 from pathlib import Path
 from http.server import SimpleHTTPRequestHandler,ThreadingHTTPServer
-import functools,os,shutil,tempfile,threading,contextlib,json
+import functools,os,shutil,tempfile,threading,zipfile
 BASE=Path(__file__).resolve().parents[1]
 class Static(SimpleHTTPRequestHandler):
  def log_message(self,*a):pass
@@ -28,6 +28,7 @@ with tempfile.TemporaryDirectory() as tmp,sync_playwright() as pw:
   p.set_default_timeout(12000)
   try:
    p.goto(base)
+   assert "script-src 'self'" in p.locator('meta[http-equiv="Content-Security-Policy"]').get_attribute('content')
    p.wait_for_selector('[data-act="answer:1"]')
    def layout():
     sizes=p.evaluate('[document.documentElement.scrollWidth,innerWidth]')
@@ -86,5 +87,47 @@ with tempfile.TemporaryDirectory() as tmp,sync_playwright() as pw:
    print('Failed at',p.url,errors[:6],p.inner_text('body')[:250])
    raise
   finally:ctx.close()
+ # Verify restored IDs, practice-only segregation and genuine exam image selection.
+ restored=browser.new_context(viewport={'width':360,'height':820})
+ p=restored.new_page();p.goto(base);p.wait_for_selector('[data-act="answer:1"]')
+ assert p.evaluate("[all.length, all.filter(n=>bank[n].official).length, subset('community').length]")==[7070,7020,50]
+ assert p.evaluate("(()=>{for(const mix of ['topics','random']){S.mix=mix;for(let i=0;i<20;i++){beginExam();if(S.exam.ids.length!==30||new Set(S.exam.ids).size!==30||!S.exam.ids.every(n=>bank[n].official))return false;S.exam=null}}return true})()")
+ qid=p.evaluate("all.find(n=>bank[n].official&&bank[n].examImg&&bank[n].img!==bank[n].examImg)")
+ assert qid
+ p.evaluate("n=>{S.exam=null;S.original=false;newRound('mix',[n]);render()}",qid)
+ p.wait_for_function("document.querySelector('.art img')?.naturalWidth>0")
+ assert p.evaluate("n=>document.querySelector('.art img').src===plateURL(bank[n].img)",qid)
+ p.locator('[data-act="zoom:'+str(qid)+'"]').click()
+ p.locator('[data-plate-action="original"]').click()
+ p.wait_for_function("n=>document.querySelector('#lightbox img')?.src===figures[bank[n].examImg]&&document.querySelector('#lightbox img').naturalWidth>0",arg=qid)
+ p.locator('[data-plate-action="close"]').click()
+ p.evaluate("n=>{beginExam();S.exam.ids[0]=n;page=3;render()}",qid)
+ p.wait_for_function("n=>document.querySelector('.art img')?.src===figures[bank[n].examImg]&&document.querySelector('.art img').naturalWidth>0",arg=qid)
+ p.locator('[data-act="zoom:'+str(qid)+'"]').click()
+ assert p.locator('[data-plate-action="study"]').count()==0
+ p.wait_for_function("n=>document.querySelector('#lightbox img')?.src===figures[bank[n].examImg]",arg=qid)
+ p.locator('[data-plate-action="close"]').click()
+ p.evaluate("()=>{S.exam=null;page=0;newRound('community');render()}")
+ assert 'Esercizio non ministeriale' in p.inner_text('.question')
+ print('PASS restored 7020 official questions, 50 independent exercises, 40 mock papers, official image and zoom')
+ restored.close()
+ # Test the actual downloaded file with networking disabled from first launch.
+ with zipfile.ZipFile(site/'Guida.zip') as archive:
+  standalone=Path(tmp)/'Guida.html'
+  standalone.write_bytes(archive.read('Guida.html'))
+ isolated=browser.new_context(viewport={'width':360,'height':820},offline=True)
+ offline=isolated.new_page()
+ offline.set_default_timeout(15000)
+ failures=[]
+ offline.on('pageerror',lambda e:failures.append(str(e)))
+ offline.goto(standalone.as_uri())
+ offline.locator('[data-act="answer:1"]').first.click()
+ offline.wait_for_selector('#feedback [lang=it]')
+ offline.locator('[data-act="nav:5"]').first.click()
+ offline.wait_for_selector('.journey .jnode')
+ assert offline.locator('.journey .jnode').count()==19
+ assert not failures,failures
+ print('PASS standalone Guida.html, offline first launch, bilingual feedback and 19 steps')
+ isolated.close()
  browser.close()
  server.shutdown()

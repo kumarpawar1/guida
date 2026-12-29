@@ -83,7 +83,7 @@ function videoLibrary(){
  const total=videos.reduce((total,x)=>total+x.chapters.length,0);
  const last=v?S.video.opened[n]:0;
  return `<section class="card vid-course"><div>
- <div class="vid-kicker">Patente B Teoria Bilingue <span class="vid-version">Guida 4.0.0</span></div>
+ <div class="vid-kicker">Patente B Teoria Bilingue <span class="vid-version">Guida 4.2.0</span></div>
  <h2>${videos.length} YouTube lessons</h2>
  <div class="vid-meta">Italian &amp; English · ${total} chapters · ${Math.floor(duration/3600)}h ${Math.floor(duration/60)%60}m</div>
  <div class="vid-meter">${bar(count/videos.length)}<small>${count} of ${videos.length} watched</small></div>
