@@ -156,7 +156,9 @@ public final class GuidaSmoke extends Instrumentation {
             } else if ("coachRestore".equals(phase)) {
                 check("scenario and previous study survive restart", "S.scenes.junction.correct===1 && S.stars['80004'] && S.history.length>=1");
                 tap("nav:4");
-                check("coach uses retained official evidence", "document.querySelector('.coach-card') && coachEvidence().total.total===7020 && coachEvidence().total.seen>=30");
+                // Only one answer was submitted in the synthetic 30-question mock. Blank answers
+                // count as errors, but must not inflate independently practised coverage.
+                check("coach uses retained official evidence", "document.querySelector('.coach-card') && coachEvidence().total.total===7020 && coachEvidence().total.seen===1 && coachEvidence().recent.length===1 && coachEvidence().distinct===30 && coachEvidence().recent[0].errors>=29");
             } else if ("restore".equals(phase)) {
                 check("restored attempt after process restart", "document.querySelector('#feedback') && S.scores['80004'].seen===1 && S.stars['80004']");
                 tap("nav:3"); tap("begin");
