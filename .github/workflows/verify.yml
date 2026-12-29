@@ -53,6 +53,12 @@ jobs:
       - name: WebKit end-to-end
         timeout-minutes: 5
         run: GUIDA_BROWSER=webkit python -u tests/browser.py
+      - name: Reproduce vendored learning and PDF libraries
+        timeout-minutes: 5
+        run: |
+          bash packaging/vendor/verify-bundles.sh
+          npm audit --prefix packaging/vendor --audit-level=moderate
+          python tests/listing.py
       - name: Verify MCP and produce packages
         run: |
           npm ci --prefix mcp --ignore-scripts --no-audit --no-fund

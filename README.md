@@ -8,7 +8,7 @@ Study driving theory in English and Italian, prepare for a mock exam and plan an
 
 **Italiano**. Guida Community offre 7.020 quesiti ministeriali, 50 esercizi originali, lezioni bilingui e il percorso per privatisti a Milano. Apri **My licence → IT → Crea percorso**. Le simulazioni utilizzano solo i quesiti ministeriali e le figure originali. I dati restano sul dispositivo. Verifica scadenze, requisiti e tariffe presso l'ufficio competente.
 
-[Phone guide](docs/PHONE.md) · [Architecture](docs/ARCHITECTURE.md) · [Privacy](SECURITY.md) · [Costs](docs/COSTS.md) · [Verification](docs/QA.md) · [Contributing](CONTRIBUTING.md) · [Attribution](NOTICE.md)
+[Phone guide](docs/PHONE.md) · [Architecture](docs/ARCHITECTURE.md) · [Privacy](SECURITY.md) · [Costs](docs/COSTS.md) · [Verification](docs/QA.md) · [Contributing](CONTRIBUTING.md) · [Attribution](NOTICE.md) · [F-Droid readiness](docs/F-DROID.md)
 
 ## Browser development
 
