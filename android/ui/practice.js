@@ -39,7 +39,7 @@ function nav(){
  $('#head').innerHTML=`<div class="wrap header-inner"><button class="brand" data-act="nav:0" aria-label="Guida home"><img src="assets/guida.svg" width="40" height="40" alt="">Guida<span>Patente B</span></button>
  <nav aria-label="Study">${pageNames.map((name,i)=>btn('nav:'+i,icon(icons[i],19)+(typeof Journey!=='undefined'?Journey.tab(i,name):name),page===i?'active':'','',page===i?'aria-current="page"':'')).join('')}</nav>
  <div class="header-end">${btn('goal',icon('flame',21)+d+(d===1?' day':' days'),'streak',d+' day study streak')}<span class="divider"></span>${tool('settings','settings','Study settings','',22)}</div></div>`;
- $('#foot').innerHTML=`<span>Guida · Patente B &nbsp; / &nbsp; Android 4.2.0</span><div class="row">${btn('about','Sources & credits')}</div>`;
+ $('#foot').innerHTML=`<span>Guida · Patente B &nbsp; / &nbsp; Android 5.0.0</span><div class="row">${btn('about','Sources & credits')}</div>`;
 }
 function render(up=false){
  const r=S.round;if(!page&&r&&r.ids[r.i]&&!r.answers[r.ids[r.i]]&&activeMode(r.ids[r.i])===0)r.helped=true;
@@ -109,6 +109,6 @@ function practice(){
  <div class="steps">${r.ids.map((v,j)=>`<i class="${r.answers[v]?r.answers[v].ok?'good':'bad':j===r.i?'here':''}"></i>`).join('')}</div></div>
  <div class="row topic">${pill(mode===2&&!a?topics[q.t].it:topics[q.t].name)}${bookmark(n)}</div></div>
  ${question(q,{graded:!!a})}${a?feedback(q,r,a):confidence+answers()}</article>
- <div class="under split">${btn('source:'+n,icon('file-text',15)+'Question '+n)}${a?btn('report',icon('chart-column',16)+'Session results'):btn('later',S.stars[n]?'Saved for review':`Not sure? <b>Review later</b>`)}</div>
- </div><div class="aside">${daily()}${keyWords(q,show)}</div></div>`
+ <div class="under split">${btn('source:'+n,icon('file-text',15)+'Question '+n)}${a?btn('contentFeedback:'+n,'Report / Segnala','text-btn'):''}${a?btn('report',icon('chart-column',16)+'Session results'):btn('later',S.stars[n]?'Saved for review':`Not sure? <b>Review later</b>`)}</div>
+ </div><div class="aside">${daily()}${btn('coach:detail','Study coach / Tutor','outline full')}${keyWords(q,show)}</div></div>`
 }

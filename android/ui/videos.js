@@ -47,8 +47,8 @@ function videoLink(code,compact=false){
  return btn('watch:'+code,videoPlay()+`<span class="vid-label"><small>YouTube · ${S.lang===1?'Lezione':'Lesson'} ${n} · ${t}</small><b>${S.lang===1?esc(it):esc(en)}</b>${S.lang===0?'<span lang="it">'+esc(it)+'</span>':''}</span>`+icon('chevron-right',18),'vid-related',label)
 }
 function courseTabs(){
- const tabs=['Road theory','Exam Italian','Numbers','Driving test','Videos'];
- return '<div class="seg subnav video-tabs">'+[0,4,1,2,3].map(i=>btn('learnTab:'+i,tabs[i],tab===i?'on':'','',`aria-pressed="${i===tab}"`)).join('')+'</div>'
+ const tabs=['Road theory','Exam Italian','Numbers','Driving test','Videos','Scenarios'];
+ return '<div class="seg subnav video-tabs">'+[0,4,1,2,3,5].map(i=>btn('learnTab:'+i,tabs[i],tab===i?'on':'','',`aria-pressed="${i===tab}"`)).join('')+'</div>'
 }
 function videoSearchKey(s){return simple(s).replace(/[^\p{L}\d]+/gu,' ').trim()}
 function videoMatch(v,n,query){
@@ -83,7 +83,7 @@ function videoLibrary(){
  const total=videos.reduce((total,x)=>total+x.chapters.length,0);
  const last=v?S.video.opened[n]:0;
  return `<section class="card vid-course"><div>
- <div class="vid-kicker">Patente B Teoria Bilingue <span class="vid-version">Guida 4.2.0</span></div>
+ <div class="vid-kicker">Patente B Teoria Bilingue <span class="vid-version">Guida 5.0.0</span></div>
  <h2>${videos.length} YouTube lessons</h2>
  <div class="vid-meta">Italian &amp; English · ${total} chapters · ${Math.floor(duration/3600)}h ${Math.floor(duration/60)%60}m</div>
  <div class="vid-meter">${bar(count/videos.length)}<small>${count} of ${videos.length} watched</small></div>

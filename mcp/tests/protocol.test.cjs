@@ -19,9 +19,11 @@ async function exercise(transport){
  try{
   await client.connect(transport);
   const {tools}=await client.listTools();
-  assert.equal(tools.length,12);
+  assert.equal(tools.length,14);
   const journey=await ok("licence_journey",{stage:2,stay_evidence:"long"});assert(journey.structuredContent.items.permit);
   const desk=await ok("licence_desk",{subject:"fees"});assert.equal(desk.structuredContent.fees[1].cents,4240);
+  const national=await ok("licence_desk",{subject:"directory",province:"TO"});assert.equal(national.structuredContent.directory.choice,"Torino");assert(!national.structuredContent.office);
+  const other=await ok("licence_journey",{stage:8,location:"MB"});assert.equal(other.structuredContent.office_lookup.choice,null);
   assert.ok(tools.every(t=>t.annotations.readOnlyHint&&!t.annotations.openWorldHint));
   assert.equal(tools.find(t=>t.name==='get_question')._meta.ui.resourceUri,cardUri);
   const {contents}=await client.readResource({uri:cardUri});
@@ -42,6 +44,9 @@ async function exercise(transport){
   assert.equal((await ok('get_video_lesson',id)).structuredContent.chapters[0].chapter,clip.chapter);
   assert.equal((await ok('show_illustration',{...id,original:true})).content[1].type,'image');
   assert.ok((await ok('explain_concept',id)).structuredContent.blocks.length);
+  const scen=(await ok('driving_scenario',{scenario_id:'junction'})).structuredContent;assert.equal(scen.correct_choice,undefined);
+  assert.equal((await ok('driving_scenario',{scenario_id:'junction',choice:1})).structuredContent.correct,true);
+  const plan=(await ok('personalised_study_plan',{attempts:[{...id,answer:'VERO'}],count:5})).structuredContent;assert.equal(plan.recommended_question_ids.length,5);
   assert.equal((await ok('review_vocabulary',{query:'corsia'})).structuredContent.terms[0].en,'lane');
   const paper=(await ok('start_mock_exam')).structuredContent;
   const exam=(await ok('get_question',{question_id:paper.question_ids[0],mode:'exam'})).structuredContent;

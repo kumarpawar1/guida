@@ -134,6 +134,31 @@ public final class GuidaSmoke extends Instrumentation {
                 if (!Boolean.TRUE.equals(panes.poll(15,TimeUnit.SECONDS))) throw new Exception("Unexpected media pane");
                 tap("vidDone");
                 check("return to course", "guidaBack() && currentCue===0 && S.video.watched[1] && S.video.opened[1]===2 && document.querySelector('#cinema').hidden");
+            } else if ("coach".equals(phase)) {
+                tap("nav:4");
+                check("study coach card", "document.querySelector('.coach-card') && coachEvidence().total.total===7020");
+                tap("coach:detail");
+                check("readiness caveat", "document.querySelector('#modal').innerText.includes('not a validated pass prediction')");
+                tap("coach:plan");
+                check("official-only adaptive revision", "S.mode===3 && S.round.ids.length>0 && S.round.ids.every(n=>bank[n].official)");
+                eval("window.guidaHistoryBefore=S.history.length");
+                tap("nav:1");tap("learnTab:5");tap("coach:scenes");tap("scene:0");tap("sceneAnswer:0-1");
+                check("scenario feedback separated from official mock", "document.querySelector('#modal').innerText.includes('Correct') && S.scenes.junction.correct===1 && S.history.length===window.guidaHistoryBefore");
+                check("scenario saved in native study store", "JSON.parse(GuidaAndroid.getProgress()).scenes.junction.correct===1");
+                check("secure local WebView", "window.isSecureContext && crypto.subtle");
+                eval("window.guidaCryptoTest='pending'; (async()=>{try{const raw=JSON.parse(await GuidaCoach.seal(S,'Synthetic emulator passphrase'));const restored=await GuidaCoach.open(raw,'Synthetic emulator passphrase');let refused=false;try{await GuidaCoach.open(raw,'Incorrect synthetic passphrase')}catch(e){refused=true}window.guidaCryptoTest=(refused&&restored.scenes.junction.correct===1)?'pass':'bad'}catch(e){window.guidaCryptoTest='error'}})();true");
+                for(int i=0;i<60;i++){
+                    if(!"\"pending\"".equals(eval("window.guidaCryptoTest")))break;
+                    Thread.sleep(1000);
+                }
+                check("encrypted native study round trip and password rejection", "window.guidaCryptoTest==='pass'");
+                tap("close");tap("nav:0");
+            } else if ("coachRestore".equals(phase)) {
+                check("scenario and previous study survive restart", "S.scenes.junction.correct===1 && S.stars['80004'] && S.history.length>=1");
+                tap("nav:4");
+                // Only one answer was submitted in the synthetic 30-question mock. Blank answers
+                // count as errors, but must not inflate independently practised coverage.
+                check("coach uses retained official evidence", "document.querySelector('.coach-card') && coachEvidence().total.total===7020 && coachEvidence().total.seen===1 && coachEvidence().recent.length===1 && coachEvidence().distinct===30 && coachEvidence().recent[0].errors>=29");
             } else if ("restore".equals(phase)) {
                 check("restored attempt after process restart", "document.querySelector('#feedback') && S.scores['80004'].seen===1 && S.stars['80004']");
                 tap("nav:3"); tap("begin");

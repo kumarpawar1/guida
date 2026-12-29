@@ -21,12 +21,13 @@ function restore(raw){
  if([.65,.75,.9,1,1.15].includes(raw.rate))s.rate=raw.rate;
  s.mode=index(raw.mode,4);s.lang=index(raw.lang||0,3);s.dark=!!raw.dark;s.original=!!raw.original;s.studio=!!raw.studio;
  if(raw.mix==='random')s.mix='random';
- for(let [n,p] of fields(raw.scores))if(bank[n])s.scores[n]={seen:counter(p.seen),correct:counter(p.correct,p.seen),run:counter(p.run,p.seen),due:time(p.due),last:time(p.last||0),solo:counter(p.solo,p.seen),won:counter(p.won,p.solo),lastGuess:!!p.lastGuess,weak:!!p.weak,gap:!!p.gap,assisted:!!p.assisted,mem:memoryOK(p.mem),soloRun:counter(p.soloRun??(p.solo===p.seen?p.run:0),p.seen),cause:['it','rule','slip'].includes(p.cause)?p.cause:''};
+ for(let [n,p] of fields(raw.scores))if(bank[n])s.scores[n]={seen:counter(p.seen),correct:counter(p.correct,p.seen),run:counter(p.run,p.seen),due:time(p.due),last:time(p.last||0),solo:counter(p.solo,p.seen),won:counter(p.won,p.solo),lastGuess:!!p.lastGuess,weak:!!p.weak,gap:!!p.gap,assisted:!!p.assisted,mem:memoryOK(p.mem),soloRun:counter(p.soloRun??(p.solo===p.seen?p.run:0),p.seen),cause:GuidaCoach.causes.includes(p.cause)?p.cause:'',helpCount:counter(p.helpCount||0,p.seen),guessCount:counter(p.guessCount||0,p.seen),seconds:counter(p.seconds||0,300*p.seen),timed:counter(p.timed||0,p.seen)};
  for(let [k,d] of fields(raw.days))if(/^\d{4}-\d\d-\d\d$/.test(k))s.days[k]=counter(d);
  for(let [n,on] of fields(raw.stars))if(bank[n]&&on)s.stars[n]=true;
  for(let [i,w] of fields(raw.deck))if(String(+i)===i&&words[+i])s.deck[i]={run:counter(w.run),due:time(w.due)};
  for(let [i,w] of fields(raw.lex))if(String(+i)===i&&words[+i])s.lex[i]={run:counter(w.run),due:time(w.due),mem:memoryOK(w.mem),tries:counter(w.tries),hits:counter(w.hits,w.tries),task:skillKeys.includes(w.task)?w.task:null};
  for(let k of skillKeys)if(raw.skills?.[k]){const v=raw.skills[k];s.skills[k]={tries:counter(v.tries),hits:counter(v.hits,v.tries)}}
+ s.scenes=GuidaCoach.cleanScenario(raw.scenes,GuidaScenarios.map(q=>q.id));
  s.video=restoreVideos(raw.video);
  s.course=restoreCourse(raw.course);
  for(let [i,on] of fields(raw.drive))if(on&&DRIVE_CARDS.some(c=>c.id===i))s.drive[i]=true;
@@ -40,8 +41,8 @@ function restore(raw){
    if(isExam){check(typeof v==='boolean');a.answers[n]=v}
    else{check(typeof v.guess==='boolean');a.answers[n]={guess:v.guess,helped:!!v.helped,unsure:!!v.unsure,ok:v.guess===bank[n].a}}
   }
-  if(isExam){check(a.ids.length===30);a.start=time(r.start);a.end=a.start+EXAM_SECONDS*1000;if(r.finished)a.finished=time(r.finished)}
-  else{a.caption=String(r.caption||'Practice').slice(0,100);a.key=String(r.key).slice(0,22);a.reveal=!!r.reveal;a.helped=!!r.helped;a.unsure=!!r.unsure;a.extraHelp=!!r.extraHelp;check(a.ids.slice(0,a.i).every(n=>a.answers[n]))}
+  if(isExam){check(a.ids.length===30);a.start=time(r.start);a.end=a.start+EXAM_SECONDS*1000;if(r.finished)a.finished=time(r.finished);if(r.novel!==undefined)a.novel=counter(r.novel,30)}
+  else{a.promptTime=Date.now();a.caption=String(r.caption||'Practice').slice(0,100);a.key=String(r.key).slice(0,22);a.reveal=!!r.reveal;a.helped=!!r.helped;a.unsure=!!r.unsure;a.extraHelp=!!r.extraHelp;check(a.ids.slice(0,a.i).every(n=>a.answers[n]))}
   return a
  }
  if(raw.round)s.round=sheet(raw.round,false);

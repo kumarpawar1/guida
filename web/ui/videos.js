@@ -49,8 +49,8 @@ function videoLink(code,compact=false){
  return btn('watch:'+code,videoPlay()+`<span class="vid-label"><small>YouTube · ${S.lang===1?'Lezione':'Lesson'} ${n} · ${t}</small><b>${S.lang===1?esc(it):esc(en)}</b>${S.lang===0?'<span lang="it">'+esc(it)+'</span>':''}</span>`+icon('chevron-right',18),'vid-related',label)
 }
 function courseTabs(){
- const tabs=['Road theory','Exam Italian','Numbers','Driving test','Videos'];
- return '<div class="seg subnav video-tabs">'+[0,4,1,2,3].map(i=>btn('learnTab:'+i,tabs[i],tab===i?'on':'','',`aria-pressed="${i===tab}"`)).join('')+'</div>'
+ const tabs=['Road theory','Exam Italian','Numbers','Driving test','Videos','Scenarios'];
+ return '<div class="seg subnav video-tabs">'+[0,4,1,2,3,5].map(i=>btn('learnTab:'+i,tabs[i],tab===i?'on':'','',`aria-pressed="${i===tab}"`)).join('')+'</div>'
 }
 function videoSearchKey(s){return simple(s).replace(/[^\p{L}\d]+/gu,' ').trim()}
 function videoMatch(v,n,query){

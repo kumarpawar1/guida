@@ -54,3 +54,6 @@ Guida-*.json
 
 mcp/notices/Figure-provenance.json
 mcp/notices/Official-source.json
+
+mcp/src/coach-core.js
+mcp/src/scenarios.js

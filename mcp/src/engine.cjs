@@ -36,7 +36,7 @@ function search(records,query){
  }).filter(pair=>pair[1]>0).sort((a,b)=>b[1]-a[1]).map(pair=>pair[0])
 }
 function topicList({topic_id}={}){
- if(!topic_id)return {course:'Guida Community 4.2 · Official A/B bank',official_questions:rows.filter(q=>q.official).length,practice_only:rows.filter(q=>!q.official).length,questions:rows.length,sections:sections.length,terms:dict.length,
+ if(!topic_id)return {course:'Guida Community 5.0 · Official A/B bank',official_questions:rows.filter(q=>q.official).length,practice_only:rows.filter(q=>!q.official).length,questions:rows.length,sections:sections.length,terms:dict.length,
   videos:new Set(clips.map(c=>c.lesson)).size,chapters:clips.length,topics:list.map(t=>({...header(t),questions:t.questions,sections:t.sections}))};
  const t=get(topics,topic_id,'topic');
  return {topic:header(t),sections:sections.filter(s=>s.topic===topic_id).map(mini)}

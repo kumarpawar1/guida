@@ -12,7 +12,7 @@ function settings(){
  <p class="muted small">Enhanced figures include study redraws. Tap to zoom or compare with the original. Timed exams always use the originals on white.</p>
  <h3 class="spaced">Progress & backups</h3><p class="muted">Your progress stays on this device. To move it from the web app, choose Export there and import the JSON file here. You can also import question history from a PhysyApps .patente file.</p>
  <div class="buttons">${btn('export',icon('download',17)+'Export','outline')}${btn('importBackup',icon('upload',17)+'Import','outline')}</div>
- <p class="muted small">Guida for Android · Version 4.2.0<br>For pronunciation, install an offline Italian voice in Android’s text-to-speech settings.</p>
+ ${btn('coach:backup','Encrypted transfer / Backup cifrato','outline full')}<p class="muted small">Guida for Android · Version 5.0.0<br>For pronunciation, install an offline Italian voice in Android’s text-to-speech settings.</p>
  ${btn('about','About Guida & sources'+icon('chevron-right',17),'list-btn')}`)
 }
 function about(){
@@ -25,13 +25,12 @@ function about(){
  <p class="links"><a href="legal/Licensing.txt">Licensing</a> · <a href="legal/AGPL.txt">AGPL</a> · <a href="legal/Image-credits.txt">Figure credits</a> · <a href="legal/Figure-provenance.json">Per-image sources</a> · <a href="legal/Official-source.json">Official bank source</a> · <a href="legal/Lucide.txt">Lucide</a> · <a href="legal/FSRS.txt">FSRS</a> · <a href="legal/SRS-kit.txt">SRS Kit</a> · <a href="assets/OFL.txt">DM Sans</a> · <a href="data/audit.json">Data check</a></p>
  <p>The complete Android source accompanies the installer in Guida-Android-Source.zip.</p>`,true)
 }
-function exportData(){GuidaAndroid.exportProgress(JSON.stringify(S))}
+function exportData(data=JSON.stringify(S)){GuidaAndroid.exportProgress(data)}
 async function importFile(file){
  if(!file)return;
  try{
   if(file.size>15e6)throw Error();
-  pendingBackup=restore(JSON.parse((await file.text()).replace(/^\uFEFF/,'')));
-  modal('Restore progress?',`<p>This file contains ${Object.keys(pendingBackup.scores).length} practiced questions, ${Object.keys(pendingBackup.deck).length} saved words and ${pendingBackup.history.length} exams.</p><p>Restoring replaces the current progress on this device.</p><div class="buttons">${btn('export','Back up current data','outline')}${btn('restore','Replace progress','primary')}</div>`)
+  offerRestore(JSON.parse((await file.text()).replace(/^\uFEFF/,'')));
  }catch{pendingBackup=null;modal('Could not read this backup','<p>Choose an unmodified Guida JSON or a compatible PhysyApps progress file. Your progress is unchanged.</p>')}
 }
 function speak(text,rate=S.rate){GuidaAndroid.sayItalian(ttsPad(text),rate)}
@@ -62,6 +61,7 @@ function act(value,el){
  if(tick())return;
  if(e&&!['examGo','examAnswer','flag','submit','finish','close','zoom','nav'].includes(action)){toast('Finish the timed exam first.');return}
  if(action==='journey'){Journey.handle(arg,el);return}
+ if(coachAction(action,arg))return;
  if(videoAction(action,arg))return;
  if(tutorAction(action,arg)||drillAction(action,arg,el))return;
  switch(action){
@@ -84,13 +84,13 @@ function act(value,el){
  case 'restore':
   if(pendingBackup){training=false;deckSession=null;S=pendingBackup;inputIssue=false;pendingBackup=null;if(!S.round)newRound();go(S.exam?3:0);tick()}break;
  case 'speak':speak(el.dataset.speech);break;
- case 'source':modal('Question '+arg,`<p>${esc(topics[bank[arg].t].topic)}</p><p>Italian A/B theory list · September 2026</p><a href="${PORTAL}" rel="noopener">View the Ministry’s question lists</a>`);break;
+ case 'source':modal('Question '+arg,`<p>${esc(topics[bank[arg].t].topic)}</p><p>Italian A/B theory list · 30 October 2026</p><a href="${PORTAL}" rel="noopener">View the Ministry’s question lists</a>`);break;
  case 'guideMode':S.mode=[3,0,1,2][i];r.reveal=r.extraHelp=false;render();break;
  case 'reveal':r.reveal=r.helped=true;render();break;
  case 'answer':grade(!!i);break;
  case 'next':
   if(locked||!r.answers[n])break;
-  r.i++;r.unsure=r.extraHelp=r.reveal=r.helped=false;go(0);break;
+  r.i++;r.promptTime=Date.now();r.unsure=r.extraHelp=r.reveal=r.helped=false;go(0);break;
  case 'bookmark':case 'later':
   {let id=arg||n;if(action==='bookmark'&&S.stars[id])delete S.stars[id];else S.stars[id]=true;
   if(page===3||$('#modal').open){save();el.outerHTML=bookmark(id)}else render();

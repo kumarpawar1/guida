@@ -67,6 +67,7 @@ function makeServer(){
  tool('review_session','Review this session','Analyse up to 30 attempts explicitly supplied in this chat. Prioritize weaker topics and return a retry question, lesson and video for each. Cannot read device progress.',
   {attempts:z.array(z.strictObject({question_id:id,answer})).min(1).max(30)},e.review);
  require('./licence.cjs')(tool);
+ require('./coach-tools.cjs')(tool);
  return server
 }
 module.exports={makeServer,cardUri};

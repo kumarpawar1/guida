@@ -5,8 +5,7 @@ The input PDF is used locally and is not included in the repository or release.
 """
 from pathlib import Path
 import argparse
-import fitz, json, re, hashlib, base64, collections, unicodedata, io
-from PIL import Image
+import fitz, json, re, hashlib, base64, collections, unicodedata
 P=Path(__file__).resolve().parents[1]/'shared/content'
 parser=argparse.ArgumentParser(description=__doc__)
 parser.add_argument('pdf',type=Path)
@@ -47,15 +46,13 @@ for i,page in enumerate(doc):
   im=None
   if len(matching)==1:
    b=matching[0]; data=b['image']; ext=b['ext']
-   # Decode original pixels and write stable PNG, excluding the unrelated header logo.
+   # Preserve original image bytes, excluding the unrelated header logo.
    raw=digest(data)
    if raw not in raw_cache:
-    # Preserve the embedded JPEG / PNG bytes. Only unsupported formats are
-    # losslessly encoded as PNG. No resampling, labelling or generated content.
+    # Preserve exact recognized JPEG/PNG/GIF bytes. Unknown formats must be
+    # separately reviewed rather than decoded by an additional image library.
     if ext not in ('jpeg','png','gif'):
-     with Image.open(io.BytesIO(data)) as img:
-      buf=io.BytesIO();img.convert('RGB').save(buf,format='PNG');data=buf.getvalue()
-     ext='png'
+     raise ValueError(f'Unsupported official embedded image {ext!r}; re-audit required')
     im=digest(data);raw_cache[raw]=im;files[im]='data:image/'+ext+';base64,'+base64.b64encode(data).decode()
    im=raw_cache[raw]
   official[n]={'page':i+1,'text':' '.join(t for _,_,t in fragments),'answer':keys[0],'image':im}

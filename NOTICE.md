@@ -1,6 +1,6 @@
 # Licence and provenance
 
-Guida Community 4.2.0, 29 December 2026. Guida contributors adapted [Patente B for Americans by Philip J. Grandinetti and PhysyApps](https://github.com/pjgrandinetti/patente-b-for-americans/tree/5ed9026127ce31441d0663f7a88fb40526cbdfaf). This is an independent educational project. It has no government or driving school affiliation.
+Guida Community 5.0.0, 29 December 2026. Guida contributors adapted [Patente B for Americans by Philip J. Grandinetti and PhysyApps](https://github.com/pjgrandinetti/patente-b-for-americans/tree/5ed9026127ce31441d0663f7a88fb40526cbdfaf). This is an independent educational project. It has no government or driving school affiliation.
 
 | Material | Distribution terms and evidence |
 | --- | --- |

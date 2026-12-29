@@ -86,7 +86,7 @@ function contrast(q){
 function day(d=new Date()){return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
 function shift(delta){const d=new Date();d.setDate(d.getDate()+delta);return d}
 function streak(){let i=S.days[day()]?0:1,c=0;while(S.days[day(shift(-i))]&&i<5000){i++;c++}return c}
-function fresh(){return {version:1,video:freshVideos(),goal:20,size:10,mode:3,rate:.9,dark:false,original:false,studio:false,mix:'topics',round:null,exam:null,days:{},history:[],scores:{},stars:{},deck:{},lex:{},skills:{},course:null,drive:{},read:{},lang:0}}
+function fresh(){return {version:1,video:freshVideos(),goal:20,size:10,mode:3,rate:.9,dark:false,original:false,studio:false,mix:'topics',round:null,exam:null,days:{},history:[],scores:{},stars:{},deck:{},lex:{},skills:{},course:null,drive:{},read:{},scenes:{},lang:0}}
 function book(n){return S.scores[n]||{seen:0,correct:0,run:0,solo:0,won:0}}
 function subset(key){
  const now=Date.now();
@@ -102,13 +102,14 @@ function subset(key){
 function newRound(key='mix',custom,caption){
  let ids=choose(custom||subset(key),S.size,key==='mix'&&!custom&&!Object.keys(S.scores).length);
  if(!ids.length)return false;
- S.round={ids,i:0,key,caption:caption||SETS[key]||topics[+key]?.name||'Practice',answers:{},reveal:false,helped:false};
+ S.round={ids,i:0,key,caption:caption||SETS[key]||topics[+key]?.name||'Practice',answers:{},reveal:false,helped:false,promptTime:Date.now()};
  return true
 }
 function loadExamHistory(){return S.history.map(h=>({items:h.ids.map(n=>({n}))}))}
 function examMix(){return S.mix}
 function beginExam(now=Date.now()){
- S.exam={ids:buildExamItems().map(x=>x.stmt.number),i:0,answers:{},flags:{},start:now,end:now+EXAM_SECONDS*1000}
+ const ids=buildExamItems().map(x=>x.stmt.number);
+ S.exam={ids,i:0,answers:{},flags:{},start:now,end:now+EXAM_SECONDS*1000,novel:ids.filter(n=>!book(n).seen).length}
 }
 function wrong(e){return e.ids.filter(n=>e.answers[n]!==bank[n].a)}
 function finishExam(now=Date.now()){

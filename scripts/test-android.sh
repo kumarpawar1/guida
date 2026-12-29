@@ -16,7 +16,7 @@ apk=app/build/outputs/apk/debug/app-debug.apk
 "$tools/apksigner" verify --verbose --print-certs "$apk"
 "$tools/zipalign" -c -P 16 4 "$apk"
 "$tools/aapt" dump badging "$apk" >build/badging.txt
-grep -q "package: name='org.guida.patenteb.community' versionCode='11' versionName='4.2.0'" build/badging.txt
+grep -q "package: name='org.guida.patenteb.community' versionCode='12' versionName='5.0.0'" build/badging.txt
 python3 - <<'PY'
 from pathlib import Path
 from zipfile import ZipFile
