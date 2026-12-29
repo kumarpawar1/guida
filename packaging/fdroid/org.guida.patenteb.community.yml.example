@@ -1,4 +1,4 @@
-# Draft. Resolve the source revision and build environment before submission.
+# Draft only. Do not remove disable until the application is accepted for review.
 Categories:
   - Education
 License: AGPL-3.0-or-later
@@ -10,8 +10,8 @@ AutoName: Guida Community
 Builds:
   - versionName: 5.0.0
     versionCode: 12
-    disable: Pending public tag, inclusion history, source bundle and reproducibility review
-    commit: v5.0.0-rc.1
+    disable: Pending stable tag, public history eligibility, F-Droid scanner and independent build review
+    commit: v5.0.0
     subdir: android
     gradle:
       - yes

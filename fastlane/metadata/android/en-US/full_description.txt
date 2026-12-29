@@ -1,0 +1,11 @@
+Guida Community helps you study Italian driving theory and understand the independent Patente B application route, in Italian and English.
+
+• Practise 7,020 official A/B questions from the published ministerial question list, with bilingual explanations and the official figures in mock exams.
+• Study illustrated lessons, vocabulary, spaced repetition and seven interactive driving decisions. Keep unofficial extra practice separate from mock scoring.
+• Practise timed mock exams and review your results, mistakes and study evidence.
+• Follow a 19-stage independent licence checklist, prepare documents, record deadlines, track practice and estimate costs. Milan is the initial local pilot; other provinces have official office-search links.
+• Learn offline without an account. Local study history can be exported and transferred using a passphrase-protected backup. The app does not have Android network permission; official services and optional video lessons open in an external browser or player.
+
+This is an independent open-source educational project, not an official Ministry service, driving school or medical provider. Guida does not book examinations, submit applications, collect payments or issue medical certificates. Confirm requirements, fees and deadlines with the competent authority. English translations are learning aids; the Italian ministerial question and answer are authoritative.
+
+Source code, data provenance, licence notices and build instructions are available from the project repository.

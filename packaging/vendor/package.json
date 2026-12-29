@@ -1,0 +1,13 @@
+{
+  "name": "guida-vendor-reproduction",
+  "version": "5.0.0",
+  "private": true,
+  "type": "module",
+  "license": "AGPL-3.0-or-later",
+  "dependencies": {
+    "@open-spaced-repetition/srs-kit": "1.0.1",
+    "ts-fsrs": "6.0.1",
+    "pdf-lib": "1.17.1",
+    "esbuild": "0.25.12"
+  }
+}

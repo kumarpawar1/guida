@@ -1,0 +1,11 @@
+Guida Community aiuta a studiare la teoria della patente B e a comprendere il percorso da privatista, in italiano e in inglese.
+
+• Esercitati con 7.020 quesiti ministeriali A/B, spiegazioni bilingui e figure ufficiali nelle simulazioni.
+• Studia con lezioni illustrate, vocabolario, ripetizione dilazionata e sette scenari interattivi. Gli esercizi aggiuntivi non ministeriali sono separati dal punteggio delle simulazioni.
+• Fai simulazioni a tempo, rivedi i risultati, gli errori e i dati del tuo studio.
+• Segui una lista di 19 tappe per la patente, prepara i documenti, registra le scadenze, le guide e i costi. Milano è la provincia pilota; per le altre province sono disponibili i collegamenti alla ricerca ufficiale degli uffici.
+• Studia offline senza account. Puoi esportare e trasferire lo storico di studio tramite backup protetto da passphrase. L'app non richiede il permesso Android di accesso a Internet: i servizi ufficiali e le lezioni video facoltative si aprono nel browser o nel player esterno.
+
+Progetto educativo indipendente e open source, non affiliato al Ministero, a un'autoscuola o a un medico. Guida non prenota esami, non presenta domande, non incassa pagamenti e non rilascia certificati medici. Verifica requisiti, tariffe e scadenze presso l'autorità competente. Le traduzioni inglesi sono strumenti di studio; fanno fede i quesiti e le risposte ministeriali in italiano.
+
+Il codice sorgente, la provenienza dei dati, le licenze e le istruzioni di compilazione sono disponibili nel repository del progetto.

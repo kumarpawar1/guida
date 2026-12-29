@@ -20,3 +20,8 @@ updates:
     schedule:
       interval: monthly
     open-pull-requests-limit: 1
+  - package-ecosystem: npm
+    directory: /packaging/vendor
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 1
