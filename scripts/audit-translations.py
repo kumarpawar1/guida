@@ -2,6 +2,7 @@
 Mechanical checks are not a linguistic certification. Never auto-correct the bank.
 """
 import json,re,sys,unicodedata
+from decimal import Decimal
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 def normal(s):return ' '.join(unicodedata.normalize('NFKC',s).casefold().split())
@@ -15,7 +16,9 @@ def audit(groups):
    if normal(it)==normal(en):issues.append('identical-language')
    if not re.search(r'[a-zA-Z]',en):issues.append('no-latin-english-text')
    # Flag numeric discrepancies; translation may legitimately spell out units.
-   nums=lambda s:set(re.findall(r'(?<!\w)\d+(?:[.,]\d+)?',s))
+   # Decimal/clock punctuation and leading zeros are locale conventions.
+   # Unit conversions still remain review cues; no text is auto-corrected.
+   nums=lambda s:{Decimal(n.replace(',','.').replace(':','.')) for n in re.findall(r'(?<!\w)\d+(?:[.,:]\d+)?',s)}
    if nums(it)!=nums(en):issues.append('numeric-review')
    if re.search(r'\b(non|mai|vietat\w*|eccetto|salvo|purché|soltanto)\b',it,re.I):issues.append('high-risk-wording')
    if len(en)>4*max(1,len(it)) or len(it)>4*max(1,len(en)):issues.append('length-review')

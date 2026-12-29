@@ -12,7 +12,7 @@ function settings(){
  <p class="muted small">Enhanced figures include study redraws. Tap to zoom or compare with the original. Timed exams always use the originals on white.</p>
  <h3 class="spaced">Progress & backups</h3><p class="muted">Your progress stays on this device. To move it from the web app, choose Export there and import the JSON file here. You can also import question history from a PhysyApps .patente file.</p>
  <div class="buttons">${btn('export',icon('download',17)+'Export','outline')}${btn('importBackup',icon('upload',17)+'Import','outline')}</div>
- ${btn('coach:backup','Encrypted transfer / Backup cifrato','outline full')}<p class="muted small">Guida for Android · Version 5.0.0<br>For pronunciation, install an offline Italian voice in Android’s text-to-speech settings.</p>
+ ${btn('coach:backup','Encrypted transfer / Backup cifrato','outline full')}<p class="muted small">Guida for Android · Version 5.0.1<br>For pronunciation, install an offline Italian voice in Android’s text-to-speech settings.</p>
  ${btn('about','About Guida & sources'+icon('chevron-right',17),'list-btn')}`)
 }
 function about(){
@@ -81,6 +81,7 @@ function act(value,el){
  case 'original':case 'studio':S[action]=!!i;render();settings();break;
  case 'importBackup':GuidaAndroid.requestImport();break;
  case 'export':exportData();break;
+ case 'dismissRestoreNotice':S.restoreNotice=false;render();break;
  case 'restore':
   if(pendingBackup){training=false;deckSession=null;S=pendingBackup;inputIssue=false;pendingBackup=null;if(!S.round)newRound();go(S.exam?3:0);tick()}break;
  case 'speak':speak(el.dataset.speech);break;
@@ -164,13 +165,14 @@ document.addEventListener('keydown',ev=>{
  if(ev.key==='Enter'&&!ev.repeat&&!ev.isComposing&&ev.target.id==='production'&&!$('#modal').open){ev.preventDefault();act('drillCheck');return}
  if(!S||ev.repeat||ev.ctrlKey||ev.altKey||ev.metaKey||ev.target.closest('input,select,textarea')||$('#modal').open)return;
  let k=ev.key.toLowerCase();
- if(S.exam){
-  if(k==='v'||k==='f')act('examAnswer:'+Number(k==='v'));
-  if(k==='arrowleft'||k==='arrowright')act('examGo:'+(S.exam.i+(k==='arrowleft'?-1:1)));
+ const answerFocus=!!ev.target.closest('.answers button'),questionFocus=!!ev.target.closest('.question');
+ if(S.exam&&page===3){
+  if(answerFocus&&(k==='v'||k==='f')){ev.preventDefault();act('examAnswer:'+Number(k==='v'))}
+  if(questionFocus&&(k==='arrowleft'||k==='arrowright')){ev.preventDefault();act('examGo:'+(S.exam.i+(k==='arrowleft'?-1:1)))}
  }else if(page===0&&S.round?.ids[S.round.i]){
   let graded=S.round.answers[S.round.ids[S.round.i]];
-  if(!graded&&(k==='v'||k==='f'))act('answer:'+Number(k==='v'));
-  if(graded&&((k==='enter'&&!ev.target.closest('button'))||k==='arrowright')){ev.preventDefault();act('next')}
+  if(!graded&&answerFocus&&(k==='v'||k==='f')){ev.preventDefault();act('answer:'+Number(k==='v'))}
+  if(graded&&questionFocus&&k==='arrowright'){ev.preventDefault();act('next')}
  }
 });
 async function launch(){

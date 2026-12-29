@@ -195,6 +195,39 @@ with tempfile.TemporaryDirectory() as tmp,sync_playwright() as pw:
  assert p.evaluate("document.documentElement.scrollWidth<=innerWidth+1")
  print('PASS coach, seven scenario catalogue, isolated scoring and encrypted browser export/import')
  coached.close()
+ # Regression: stale browser tabs cannot silently erase new scores.
+ tabs=browser.new_context(viewport={'width':360,'height':820},service_workers='block')
+ a=tabs.new_page();a.goto(base);a.wait_for_selector('[data-act="answer:1"]')
+ a.evaluate("studyStore.flush()")
+ b=tabs.new_page();b.goto(base);b.wait_for_selector('[data-act="answer:1"]')
+ b.evaluate("studyStore.flush()")
+ # Single-character shortcuts must be focused on answer controls.
+ a.locator('[data-act="nav:0"]').first.focus()
+ a.keyboard.press('v')
+ assert a.locator('#feedback').count()==0
+ a.locator('[data-act="answer:1"]').focus()
+ a.keyboard.press('v')
+ a.wait_for_selector('#feedback')
+ a.evaluate("studyStore.flush()")
+ b.wait_for_selector('#study-storage-notice [role="alert"]')
+ assert 'will not overwrite' in b.inner_text('#study-storage-notice')
+ stored=a.evaluate("localStorage.getItem(STORE)")
+ b.locator('[data-act="nav:4"]').first.click()
+ b.evaluate("studyStore.flush()")
+ assert b.evaluate("localStorage.getItem(STORE)")==stored
+ assert a.evaluate("Object.keys(JSON.parse(localStorage.getItem(STORE)).scores).length")>=1
+ tabs.close()
+ # CSP recovery must work even when a course data fetch fails.
+ retry=browser.new_context(service_workers='block')
+ p=retry.new_page()
+ pattern='**/data/bank.json'
+ p.route(pattern,lambda r:r.abort())
+ p.goto(base);p.wait_for_selector('#startup-retry')
+ p.unroute(pattern)
+ with p.expect_navigation():p.locator('#startup-retry').click()
+ p.wait_for_selector('[data-act="answer:1"]')
+ retry.close()
+ print('PASS stale-tab protection, scoped shortcuts and CSP-safe startup recovery')
  # Test the actual downloaded file with networking disabled from first launch.
  with zipfile.ZipFile(site/'Guida.zip') as archive:
   standalone=Path(tmp)/'Guida.html'

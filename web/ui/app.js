@@ -21,7 +21,7 @@ function about(){
  <p><a href="https://github.com/kumarpawar1/guida" target="_blank" rel="noopener">Guida on GitHub · Codice sorgente</a></p>
  <p>Guida is an independent study app adapted from <a target="_blank" rel="noopener" href="${SOURCE}">Patente B for Americans</a> by Philip J. Grandinetti and PhysyApps. Adapted 26 December 2026 with a new interface, bilingual drills and adaptive review using FSRS-7.</p>
  <p>The 7,020 Italian questions and keys were checked against the 30 October 2026 A/B list from the <a target="_blank" rel="noopener" href="${PORTAL}">Italian Ministry of Infrastructure and Transport</a>. 50 independent practice questions remain available for study only. Mock exams use ministry questions and exact ministry illustrations. English translations, explanations and study guidance use AI-assisted material. They can contain mistakes. Follow the official Italian text and your instructor’s guidance.</p>
- <p>Guida Web 5.0.0 · Milan pilot. My licence helps you prepare your own application. Confirm appointments, eligibility, certificates and results with the appropriate office or practitioner. Review current official requirements before acting.</p>
+ <p>Guida Web 5.0.1 · Milan pilot. My licence helps you prepare your own application. Confirm appointments, eligibility, certificates and results with the appropriate office or practitioner. Review current official requirements before acting.</p>
  <p>Progress is stored locally. Speech uses your browser’s Italian voices and can depend on your device or internet connection.</p>
  <p>Video links and chapter times come from <a href="${playlistLink}" ${androidVideo()?'':'target="_blank" rel="noopener"'}>Patente B Teoria Bilingue on YouTube</a>. Chapters are related study material. Playback requires internet and opens YouTube’s player. Chapter selections and watched status are saved locally. Videos and subtitles remain with their uploader.</p>
  <p>Code © 2026 PhysyApps and Guida contributors, AGPL-3.0-or-later, without warranty. Adapted learning content under <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>. Ministry material and third-party illustrations retain their own terms.</p>
@@ -96,7 +96,10 @@ function act(value,el){
  case 'dark':S.dark=!!i;render();settings();break;
  case 'original':case 'studio':S[action]=!!i;render();settings();break;
  case 'export':exportData();break;
+ case 'dismissRestoreNotice':S.restoreNotice=false;render();break;
+ case 'reloadStudy':if(confirm('Reload saved progress? Export unsaved progress first. / Ricaricare i progressi salvati? Esporta prima quelli non salvati.'))location.reload();break;
  case 'restore':
+  if(studyStore?.status()==='conflict'){toast('Export and reload first / Prima esporta e ricarica');closeModal();break}
   if(pendingBackup){training=false;deckSession=null;S=pendingBackup;inputIssue=false;pendingBackup=null;if(!S.round)newRound();go(S.exam?3:0);tick()}break;
  case 'speak':speak(el.dataset.speech);break;
  case 'source':modal('Question '+arg,`<p>${esc(topics[bank[arg].t].topic)}</p><p>Italian A/B theory list · 30 October 2026</p><a href="${PORTAL}" target="_blank" rel="noopener">View the Ministry’s question lists</a>`);break;
@@ -181,13 +184,14 @@ document.addEventListener('keydown',ev=>{
  if(ev.key==='Enter'&&!ev.repeat&&!ev.isComposing&&ev.target.id==='production'&&!$('#modal').open){ev.preventDefault();act('drillCheck');return}
  if(!S||ev.repeat||ev.ctrlKey||ev.altKey||ev.metaKey||ev.target.closest('input,select,textarea')||$('#modal').open)return;
  let k=ev.key.toLowerCase();
- if(S.exam){
-  if(k==='v'||k==='f')act('examAnswer:'+Number(k==='v'));
-  if(k==='arrowleft'||k==='arrowright')act('examGo:'+(S.exam.i+(k==='arrowleft'?-1:1)));
+ const answerFocus=!!ev.target.closest('.answers button'),questionFocus=!!ev.target.closest('.question');
+ if(S.exam&&page===3){
+  if(answerFocus&&(k==='v'||k==='f')){ev.preventDefault();act('examAnswer:'+Number(k==='v'))}
+  if(questionFocus&&(k==='arrowleft'||k==='arrowright')){ev.preventDefault();act('examGo:'+(S.exam.i+(k==='arrowleft'?-1:1)))}
  }else if(page===0&&S.round?.ids[S.round.i]){
   let graded=S.round.answers[S.round.ids[S.round.i]];
-  if(!graded&&(k==='v'||k==='f'))act('answer:'+Number(k==='v'));
-  if(graded&&((k==='enter'&&!ev.target.closest('button'))||k==='arrowright')){ev.preventDefault();act('next')}
+  if(!graded&&answerFocus&&(k==='v'||k==='f')){ev.preventDefault();act('answer:'+Number(k==='v'))}
+  if(graded&&questionFocus&&k==='arrowright'){ev.preventDefault();act('next')}
  }
 });
 async function launch(){
@@ -196,7 +200,11 @@ async function launch(){
    let r=await fetch('data/'+name+'.json');if(!r.ok)throw Error(name);return [name,await r.json()]
   })));
   setup(data);S=fresh();
-  let raw;try{raw=localStorage.getItem(STORE)}catch{storageOK=false}
+  let raw;try{
+   studyStore=createStudyStore({storage:localStorage,key:STORE,locks:navigator.locks,onStatus:mode=>{if(mode==='failed')storageOK=false;refreshStudyNotice()}});
+   raw=studyStore.load();
+   addEventListener('storage',e=>{if(e.key===STORE||e.key===null)studyStore.check()});
+  }catch{storageOK=false}
   if(raw)try{S=restore(JSON.parse(raw))}catch{inputIssue=true}
   if(!S.round)newRound();if(S.exam)page=3;
   if(typeof Journey!=='undefined'){
@@ -204,7 +212,7 @@ async function launch(){
    if(!S.exam&&LicenceBrowser.route()){page=5;Journey.enter(false,LicenceBrowser.route())}
    if(S.exam)LicenceBrowser.setRoute('',true)
   }
-  render();tick();setInterval(tick,1000);document.addEventListener('visibilitychange',()=>{if(training&&document.hidden)save();tick()});
- }catch(e){console.error(e);$('#app').innerHTML='<div class="waiting"><h2>Could not load Guida</h2><p>Check your connection, then reload. For offline use open Guida.html from the extracted download.</p><button class="primary" onclick="location.reload()">Try again</button></div>'}
+  render(false,!raw);tick();setInterval(tick,1000);document.addEventListener('visibilitychange',()=>{if(training&&document.hidden)save();tick()});
+ }catch(e){console.error(e);$('#app').innerHTML='<div class="waiting"><h2>Could not load Guida</h2><p>Check your connection, then reload. For offline use open Guida.html from the extracted download.</p><button id="startup-retry" class="primary">Try again / Riprova</button></div>';$('#startup-retry').addEventListener('click',()=>location.reload())}
 }
 launch();

@@ -20,7 +20,7 @@ const GuidaCoach=(()=>{
   };
   const topics=[...groups].map(([topic,items])=>({topic,...metrics(items)}));
   // Evidence is deliberately separate from historical practice-only mocks and from modelled pass probability.
-  const officialMocks=history.filter(h=>Number.isFinite(h.finished)&&h.finished>=h.start&&h.finished<=now&&Array.isArray(h.ids)&&h.ids.length===30&&new Set(h.ids).size===30&&h.ids.every(id=>byId.has(id))).sort((a,b)=>b.finished-a.finished);
+  const officialMocks=history.filter(h=>Number.isFinite(h.start)&&h.start>=0&&Number.isFinite(h.finished)&&h.finished>=h.start&&h.finished<=h.start+20*60*1000&&h.finished<=now&&Array.isArray(h.ids)&&h.ids.length===30&&new Set(h.ids).size===30&&h.ids.every(id=>byId.has(id))).sort((a,b)=>b.finished-a.finished);
   const recent=officialMocks.slice(0,5).map(h=>{
    const errors=h.ids.filter(id=>typeof h.answers?.[id]!=='boolean'||h.answers[id]!==byId.get(id).answer).length;
    return {errors,pass:errors<=3,daysAgo:Math.floor((now-h.finished)/DAY),novel:Number.isInteger(h.novel)&&h.novel>=0&&h.novel<=30?h.novel:null,elapsed:Math.round((h.finished-h.start)/1000)};

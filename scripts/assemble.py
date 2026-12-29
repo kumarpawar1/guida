@@ -63,7 +63,7 @@ def assemble(private=None,clients_only=False):
   return bytes
  }
  async function create(ctx){""")
-  (dest/'data/edition.json').write_bytes(package({'edition':'personal' if private else 'community','version':'5.0.0','officialBank':True,'officialQuestions':7020,'additionalPractice':0 if private else 50}))
+  (dest/'data/edition.json').write_bytes(package({'edition':'personal' if private else 'community','version':'5.0.1','officialBank':True,'officialQuestions':7020,'additionalPractice':0 if private else 50}))
   if not private:patch(dest/'core.js',"STORE='guida.v1'","STORE='guida.community.v1'")
  if not private:patch(W/'journey-browser.js',"dbName='guida.licence.v1'","dbName='guida.community.licence.v1'")
  if clients_only:return

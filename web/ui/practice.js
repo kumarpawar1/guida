@@ -22,7 +22,20 @@ let page=0,toastId,locked=false,storageOK=true,inputIssue=false,examReport=-1,vi
 function toast(msg){
  const t=$('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastId);toastId=setTimeout(()=>t.classList.remove('show'),2800)
 }
-function save(){try{if(!inputIssue)localStorage.setItem(STORE,JSON.stringify(S))}catch{storageOK=false}}
+let studyStore;
+function studyNotice(){
+ const conflict=studyStore?.status()==='conflict';
+ const message=conflict?'Another tab changed saved progress. This tab will not overwrite it. Export your current session and close other Guida tabs before reloading. / Un’altra scheda ha modificato i progressi. Questa scheda non li sovrascriverà. Esporta la sessione e chiudi le altre schede Guida prima di ricaricare.':inputIssue?'Saved data could not be read. Export this session before leaving. Restore a backup in settings to resume saving. / Dati salvati non leggibili; esporta la sessione o ripristina un backup.':!storageOK?'This browser blocked storage. Export a backup before leaving. / Archivio non disponibile. Esporta un backup prima di uscire.':'';
+ return message?`<div class="callout warn" role="alert">${esc(message)} ${btn('export','Export progress / Esporta progressi','text-btn')} ${conflict?btn('reloadStudy','Reload latest / Ricarica','text-btn'):''}</div>`:''
+}
+function refreshStudyNotice(){
+ const banner=$('#study-storage-notice');
+ if(banner)banner.innerHTML=studyNotice()
+}
+function save(){
+ if(inputIssue||!studyStore)return;
+ return studyStore.save(JSON.stringify(S))
+}
 function modal(title,content,wide=false){
  const el=$('#modal');el.className=wide?'wide':'';
  el.innerHTML=`<div class="split modal-header"><h2 id="modalName">${esc(title)}</h2>${tool('close','x','Close')}</div><div class="modal-body">${content}</div>`;
@@ -34,13 +47,16 @@ function nav(){
  $('#head').innerHTML=`<div class="wrap header-inner"><button class="brand" data-act="nav:0" aria-label="Guida home"><img src="assets/guida.svg" width="40" height="40" alt="">Guida<span>Patente B</span></button>
  <nav aria-label="Study">${pageNames.map((name,i)=>btn('nav:'+i,icon(icons[i],19)+(typeof Journey==='undefined'?name:Journey.tab(i,name)),page===i?'active':'','',page===i?'aria-current="page"':'')).join('')}</nav>
  <div class="header-end">${btn('goal',icon('flame',21)+d+(d===1?' day':' days'),'streak',d+' day study streak')}<span class="divider"></span>${tool('settings','settings','Study settings','',22)}</div></div>`;
- $('#foot').innerHTML=`<span>Guida · Patente B &nbsp; / &nbsp; Guida Web 5.0.0</span><div class="row">${btn('about','Sources & credits')}${window.OFFLINE?'':'<a href="Guida.zip" download>Offline app & source</a>'}</div>`;
+ $('#foot').innerHTML=`<span>Guida · Patente B &nbsp; / &nbsp; Guida Web 5.0.1</span><div class="row">${btn('about','Sources & credits')}${window.OFFLINE?'':'<a href="Guida.zip" download>Offline app & source</a>'}</div>`;
 }
-function render(up=false){
+function restoredExamNotice(){
+ return S.restoreNotice?'<div class="callout warn" role="status">An invalid or incompatible saved exam was removed; other study progress is retained. / Una simulazione salvata non valida è stata rimossa; gli altri progressi sono conservati. '+btn('dismissRestoreNotice','Dismiss / Chiudi','text-btn')+'</div>':''
+}
+function render(up=false,persist=true){
  const r=S.round;if(!page&&r&&r.ids[r.i]&&!r.answers[r.ids[r.i]]&&activeMode(r.ids[r.i])===0)r.helped=true;
- save();document.documentElement.classList.toggle('dark',S.dark);nav();
+ if(persist)save();document.documentElement.classList.toggle('dark',S.dark);nav();
  const screen=[practice,learn,vocab,exam,progress,()=>Journey.view()][page];document.title=(page===5?Journey.tab(5,pageNames[5]):pageNames[page])+' · Guida';
- $('#app').innerHTML=(!storageOK||inputIssue?`<div class="callout warn">${inputIssue?'Saved data could not be read. Export this session before leaving. Restore a backup in settings to resume saving.':'This browser blocked storage. Export a backup before leaving.'} ${btn('export','Export progress','text-btn')}</div>`:'')+screen();
+ $('#app').innerHTML='<div id="study-storage-notice">'+studyNotice()+'</div>'+restoredExamNotice()+screen();
  if(up)window.scrollTo(0,0)
 }
 function week(){

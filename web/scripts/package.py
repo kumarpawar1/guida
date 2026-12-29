@@ -31,7 +31,7 @@ def page():
  return html
 if __name__=='__main__':
  target=dist/'Guida.zip'
- included=['pwa.js','sw.js','index.html','styles.css','manifest.webmanifest','base.js','core.js','coach-core.js','scenarios.js','coach.js','icons.js','ui.js','practice.js','app.js','learn.js','backup.js','memory.js','tutor.js','drill.js','phrases.js','gallery.js','plates.js','videos.css','videos.js','video-links.js','atlas.js','atlas-data.js','atlas-art.js','atlas.css','flow.js','journey-browser.js','journey.js','journey-pdf.js','journey.css','pdf-lib.js']
+ included=['pwa.js','sw.js','index.html','styles.css','manifest.webmanifest','base.js','core.js','coach-core.js','scenarios.js','coach.js','icons.js','ui.js','study-storage.js','practice.js','app.js','learn.js','backup.js','memory.js','tutor.js','drill.js','phrases.js','gallery.js','plates.js','videos.css','videos.js','video-links.js','atlas.js','atlas-data.js','atlas-art.js','atlas.css','flow.js','journey-browser.js','journey.js','journey-pdf.js','journey.css','pdf-lib.js']
  with ZipFile(target,'w',compression=ZIP_DEFLATED,compresslevel=7) as z:
   z.writestr('Guida.html',page())
   for f in [Path('README.md'),Path('LICENSE'),*sorted(Path('scripts').glob('*.py')),*sorted(Path('scripts').glob('*.mjs')),*sorted(Path('scripts').glob('*.sh')),*sorted(Path('scripts').glob('*.cjs')),*(dist/name for name in included)]:

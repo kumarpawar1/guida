@@ -29,6 +29,7 @@
   if(!reg?.waiting)return;
   if(typeof S!=='undefined'&&S?.exam){get('note').textContent='Finish your exam first · Termina prima la simulazione';return}
   if(!confirm('Reload now? Save or finish open forms first. / Ricaricare ora? Prima termina i moduli aperti.'))return;
+  if(typeof studyStore!=='undefined'&&studyStore){await studyStore.flush();if(studyStore.status()!=='ready'){get('note').textContent='Export unsaved progress before updating · Esporta i progressi non salvati prima di aggiornare';return}}
   if(typeof LicenceBrowser!=='undefined')await LicenceBrowser.flush();
   refresh=true;reg.waiting.postMessage('APPLY');
  };

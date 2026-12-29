@@ -121,43 +121,43 @@ const LicenceFlow=(()=>{
   const missing=lines.filter(x=>!x.known).map(x=>x.k);
   return {lines,actual,left,estimate,missing,full,saving:!missing.length&&full!==null?full-estimate:null}
  }
- // Imports can only change existing content, never code, routing, owners or the set of linked hosts.
+ // External JSON is not authenticated. It may be checked against the
+ // reviewed, versioned data shipped in this build, but must never override it.
  function validate(db,v){
-  if(v.schema!==1||!valid(v.verified)||!valid(v.reviewAfter)||v.reviewAfter<v.verified||!/^[\d.]{1,24}$/.test(v.version))throw Error('version');
-  function match(a,b){
-   if(a===null)return b===null||valid(b);
-   if(Array.isArray(a))return Array.isArray(b)&&b.length===a.length&&a.every((e,i)=>match(e,b[i]));
-   if(typeof a==='object')return b&&typeof b==='object'&&Object.keys(a).length===Object.keys(b).length&&Object.keys(a).every(k=>Object.prototype.hasOwnProperty.call(b,k)&&match(a[k],b[k]));
-   return typeof a==='string'?typeof b==='string'&&b.length<3000:b===a
+  function same(a,b){
+   if(a===b)return true;
+   if(a===null||b===null||typeof a!=='object'||typeof b!=='object')return false;
+   if(Array.isArray(a)||Array.isArray(b))return Array.isArray(a)&&Array.isArray(b)&&a.length===b.length&&a.every((e,i)=>same(e,b[i]));
+   const keys=Object.keys(a);
+   return keys.length===Object.keys(b).length&&keys.every(k=>Object.prototype.hasOwnProperty.call(b,k)&&same(a[k],b[k]))
   }
-  const normalized=JSON.parse(JSON.stringify(v));
-  for(let k in db.sources){
-   const u=new URL(v.sources[k].url);
-   if(u.origin!==new URL(db.sources[k].url).origin||u.username||u.password||u.protocol!=='https:')throw Error('host')
-  }
-  for(const k in db.limits){
-   if(!Number.isInteger(v.limits[k])||v.limits[k]<1||v.limits[k]>365)throw Error('limits');
-   normalized.limits[k]=db.limits[k]
-  }
-  for(const k in db.regimes){
-   const h=v.regimes[k].hours;
-   if(h.length!==db.regimes[k].hours.length||!h.every(n=>Number.isInteger(n)&&n>=1&&n<=50))throw Error('hours');
-   for(const field of ['dailyMinutes','unitMinutes','requiresCertificateBeforePrivate']){
-    const value=v.regimes[k][field];
-    if(field==='requiresCertificateBeforePrivate'?typeof value!=='boolean':(!Number.isInteger(value)||value<1||value>600))throw Error('policy');
-    normalized.regimes[k][field]=db.regimes[k][field]
-   }
-   normalized.regimes[k].hours=db.regimes[k].hours
-  }
-  db.fees.forEach((f,i)=>{
-   const n=v.fees[i];if(n.id!==f.id||!Number.isInteger(n.cents)||n.cents<1||n.cents>100000||!/^[A-Z0-9]{2,10}$/.test(n.code))throw Error('fee');
-   normalized.fees[i].cents=f.cents
-  });
-  if(!match(db,normalized))throw Error('shape');
-  for(const [i,t] of v.steps.entries())for(const k of ['actor','sources','documents','fees'])if(JSON.stringify(t[k])!==JSON.stringify(db.steps[i][k]))throw Error('structure');
-  for(let k in db.items)if(v.items[k].condition!==db.items[k].condition||v.items[k].src!==db.items[k].src)throw Error('item');
-  return v
+  if(!same(db,v))throw Error('Unverified regulatory pack');
+  return db
  }
- return {officeDirectory,officeChoice,iso,today,valid,add,blank,direct,foreign,eligible,applies,plan,passed,dates,attempts,allowed,modules,within,trained,logOK,validTraining,readiness,money,variable,costs,validate}
+ // Previous releases could activate local custom rules. Preserve self-reported
+ // journey fields, but quarantine those rules and retain a review reminder.
+ function restoreJourney(db,saved){
+  if(saved?.schema!==1||!saved.s||typeof saved.s!=='object'||Array.isArray(saved.s))throw Error('Invalid journey');
+  let rulesReview=saved.rulesReview===true;
+  const s={...blank(),...saved.s};
+  if(saved.custom){
+   try{validate(db,saved.custom)}catch{
+    rulesReview=true;
+    // A previous import may have auto-checked a receipt against a wrong fee.
+    // Reopen only affected checks, preserve recorded actual expenses, and
+    // require explicit user review against the released fee and official portal.
+    s.docs={...s.docs};s.budget={...s.budget};
+    for(const f of db.fees){
+     const old=Array.isArray(saved.custom.fees)?saved.custom.fees.find(x=>x?.id===f.id):null;
+     if(!old||old.code!==f.code||old.cents!==f.cents){
+      if(s.docs[f.id])s.docs[f.id]=false;
+      if(s.budget[f.id]?.final)s.budget[f.id]={...s.budget[f.id],final:false}
+     }
+    }
+   }
+  }
+  return {s,rulesReview}
+ }
+ return {officeDirectory,officeChoice,iso,today,valid,add,blank,direct,foreign,eligible,applies,plan,passed,dates,attempts,allowed,modules,within,trained,logOK,validTraining,readiness,money,variable,costs,validate,restoreJourney}
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=LicenceFlow;

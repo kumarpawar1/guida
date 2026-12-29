@@ -21,7 +21,7 @@ function filters(){
  modal('Choose practice',`<div class="split"><b>Questions per round</b>${seg(['5','10','20','30'],'size',[5,10,20,30].indexOf(S.size))}</div>
  <p class="muted">Choose a set to start a new round. Completed answers stay in your progress.</p>
  ${Object.entries(SETS).map(([k,label],i)=>{let n=subset(k).length;return btn('start:'+k,icon(['layers','clock-3','rotate-ccw','bookmark','languages','text-search','book-open','book-open'][i])+label+`<span class="push">${n.toLocaleString('en')}</span>`+icon('chevron-right',17),'list-btn '+(k===r.key?'focus':''),'',n?'':'disabled')}).join('')}
- <h3 class="spaced">By topic</h3>${ORDER.map(i=>btn('start:'+i,pair(topics[i].name,topics[i].it)+icon('chevron-right',17),'list-btn')).join('')}`)
+ <h3 class="spaced">By topic</h3>${ORDER.map(i=>btn('start:'+i,pair(topics[i].it,topics[i].name)+icon('chevron-right',17),'list-btn')).join('')}`)
 }
 function resultList(ids,a,isExam=false){
  return ids.map(n=>{
@@ -53,16 +53,16 @@ function progress(){
  <aside class="card pad"><h2>${icon('history')}Mock history</h2>${historyRows()}</aside></div></div>`
 }
 function historyRows(){
- return S.history.map((e,i)=>btn('history:'+i,new Date(e.finished).toLocaleDateString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+pill((30-wrong(e).length)+'/30',wrong(e).length<=3?'':'red'),'list-btn')).join('')||'<p class="muted">Your submitted exams will appear here.</p>'
+ return S.history.map((e,i)=>btn('history:'+i,new Date(e.finished).toLocaleDateString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+(e.ids.every(id=>bank[id].official)?'':' · Legacy practice / Esercitazione precedente')+pill((30-wrong(e).length)+'/30',wrong(e).length<=3?'':'red'),'list-btn')).join('')||'<p class="muted">Your submitted exams will appear here.</p>'
 }
 function remaining(){return Math.max(0,Math.ceil((S.exam.end-Date.now())/1000))}
 function exam(){
  const e=S.exam;
  if(!e&&examReport>=0&&S.history[examReport]){
-  const h=S.history[examReport],miss=wrong(h),pass=miss.length<=EXAM_MAX_WRONG;
-  return heading('Exam results',jump('examHome','Mock exams'))+`<div class="card pad narrow">
-  <div class="split"><h2>${icon(pass?'badge-check':'rotate-ccw')}${pass?'Passed':'Keep practicing'}</h2>${pill(fmt(Math.round((h.finished-h.start)/1000))+' elapsed')}</div>
-  <h1 class="spaced">${30-miss.length} / 30</h1><p>${miss.length} errors, including ${30-Object.keys(h.answers).length} unanswered. Up to 3 errors allowed.</p>
+  const h=S.history[examReport],miss=wrong(h),official=h.ids.every(id=>bank[id].official),pass=miss.length<=EXAM_MAX_WRONG;
+  return heading(official?'Exam results':'Legacy practice results / Esercitazione precedente',jump('examHome','Mock exams'))+`<div class="card pad narrow">
+  <div class="split"><h2>${icon(official&&pass?'badge-check':'rotate-ccw')}${!official?'Practice only / Solo esercitazione':pass?'Passed':'Keep practicing'}</h2>${pill(fmt(Math.round((h.finished-h.start)/1000))+' elapsed')}</div>
+  <h1 class="spaced">${30-miss.length} / 30</h1><p>${miss.length} errors, including ${30-Object.keys(h.answers).length} unanswered. ${official?'Up to 3 errors allowed.':'Not counted as official mock evidence / Non conta come simulazione ministeriale.'}</p>
   <div class="buttons">${miss.length?btn('examRetry','Practice missed questions','primary'):''}${btn('examHome','New mock exam','outline')}</div>
   <div class="split spaced"><h3>Review answers</h3>${seg(['All','Errors'],'miss',+viewMissed)}</div>
   ${resultList(viewMissed?miss:h.ids,h.answers,true)||'<p>No errors in this exam.</p>'}</div>`

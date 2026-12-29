@@ -8,8 +8,8 @@ android {
         applicationId 'org.guida.patenteb.community'
         minSdk 28
         targetSdk 36
-        versionCode 12
-        versionName '5.0.0'
+        versionCode 13
+        versionName '5.0.1'
     }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_1_8

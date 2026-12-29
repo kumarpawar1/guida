@@ -1,7 +1,8 @@
 /* SPDX-License-Identifier: AGPL-3.0-or-later. Offline, versioned progress. */
 'use strict';
 function restore(raw){
- const s=fresh();
+ const s=fresh(),now=Date.now();
+ s.restoreNotice=raw?.restoreNotice===true;
  const check=v=>{if(!v)throw Error('Invalid or incompatible backup')};
  const counter=(v,limit=1e8)=>{check(Number.isSafeInteger(v)&&v>=0&&v<=limit);return v};
  const time=t=>counter(t,8640000000000000);
@@ -46,6 +47,19 @@ function restore(raw){
   return a
  }
  if(raw.round)s.round=sheet(raw.round,false);
- if(raw.exam)s.exam=sheet(raw.exam,true);
- s.history=(raw.history||[]).slice(0,40).map(e=>sheet(e,true));return s
+ if(raw.exam){
+  try{
+   const active=sheet(raw.exam,true);
+   check(active.ids.every(n=>bank[n].official)&&active.start<=now&&!Object.prototype.hasOwnProperty.call(raw.exam,'finished'));
+   s.exam=active
+  }catch{s.restoreNotice=true}
+ }
+ // Preserve compatible legacy practice results, but exclude invalid clocks,
+ // incomplete history and any malformed records without losing other study data.
+ if(raw.history!=null&&!Array.isArray(raw.history))s.restoreNotice=true;
+ for(const e of Array.isArray(raw.history)?raw.history.slice(0,40):[]){
+  try{const h=sheet(e,true);check(Number.isFinite(h.finished)&&h.start<=h.finished&&h.finished<=h.end&&h.finished<=now);s.history.push(h)}
+  catch{s.restoreNotice=true}
+ }
+ return s
 }

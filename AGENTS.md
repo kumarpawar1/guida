@@ -21,3 +21,7 @@ Read README.md, NOTICE.md, SECURITY.md, docs/OPERATIONS.md and the relevant test
 Run `bash scripts/build-web.sh`, `python3 tests/check.py --public`, `python3 tests/browser.py`, `bash scripts/test-android.sh` and the MCP sequence from README. Use a clean Git clone to verify reproducibility. Review npm audit, Android lint, actionlint, both viewport widths, offline reload, signs, quiz feedback, official-link handling, privacy deletion, all 19 stages and study parity. Stage changes and run `python3 tests/safety.py --index`. Restore the Git index if a check fails before release.
 
 Use pinned workflow actions and a minimal permission block. Keep release signing behind the protected environment. No signing from PRs. Publish only tested Community artifacts and their source. Keep a rollback reference. Verify the deployed URL before declaring success. Report untested hardware, external integration limits and any costs. Owner confirmation is required for payments, irreversible operations, new licensing terms or publishing personal data.
+
+## Independent critique gate
+
+For substantial changes, use [review/AGENT.md](review/AGENT.md) as a read-only independent reviewer profile. Reproduce critical/high findings with synthetic data, hand the report to a separate implementer, add regression tests, then request independent re-review before merge. Document deferred findings and limits in [docs/CRITIQUE.md](docs/CRITIQUE.md) or subsequent dated reports. Do not upload student records or use unapproved paid AI services.
