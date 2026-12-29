@@ -50,7 +50,7 @@ function recentExamKeys() {
 }
 function buildExamItems() {
   const all = [];
-  for (const q of questions) for (const stmt of q.statements) all.push({ q, stmt });
+  for (const q of questions) for (const stmt of q.statements) if (stmt.official!==false) all.push({ q, stmt });
   const recent = recentExamKeys();
   const fresh = it => !recent.nums.has(String(it.stmt.number)) && !recent.texts.has(examTextKey(it.stmt));
 

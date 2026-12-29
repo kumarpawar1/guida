@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 'use strict';
-const db=require('../data/catalog.json'),full=db.rows.length===7020;
+const db=require('../data/catalog.json'),full=db.rows.some(q=>q.official);
 const sample=full?'18331':'80000', fixture=db.rows.find(q=>q.id===sample);
 const clip=db.clips.find(c=>c.chapter===fixture.chapter);
 

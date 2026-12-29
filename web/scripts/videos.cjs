@@ -65,9 +65,9 @@ assert(!exam().includes('data-act="watch:'));assert(!videoLink(102));showVideo(1
 S.exam=null;
 const ids=videos.map((v,i)=>lessonQuestions(i+1));
 console.log('Questions per video',ids.map(a=>a.length).join(', '));
-assert.equal(ids.flat().length,7020);assert.equal(new Set(ids.flat()).size,7020);
+assert.equal(ids.flat().length,all.length);assert.equal(new Set(ids.flat()).size,all.length);
 for(let n of all)assert(videoEntry(questionCue(bank[n])),n);
 assert(ids.every(a=>a.length>0));
-console.log('PASS • 31 videos, 265 timestamp links, 283 sections, 7020 practice links, backups, exam isolation')
+console.log('PASS • 31 videos, 265 timestamp links, 283 sections, all practice links, backups, exam isolation')
 `;
-vm.runInNewContext(js+'\n'+code,{load,assert,console,window:{},document:{querySelector(){return {}},addEventListener(){}},GuidaAndroid:{saveProgress(){return true},screen(){}},setTimeout,clearTimeout});
+vm.runInNewContext(js+'\n'+code,{load,assert,console,atob,btoa,window:{},document:{querySelector(){return {}},addEventListener(){}},GuidaAndroid:{saveProgress(){return true},screen(){}},setTimeout,clearTimeout});

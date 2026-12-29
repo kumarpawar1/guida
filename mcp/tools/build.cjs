@@ -6,7 +6,7 @@ process.chdir(path.join(__dirname,'..'));
 const {metafile}=esbuild.buildSync({
  entryPoints:['src/server.cjs'],outfile:'dist/server.cjs',bundle:true,format:'cjs',platform:'node',
  target:'node20',charset:'utf8',legalComments:'eof',metafile:true,
- banner:{js:'// Guida MCP 1.1.0 · AGPL-3.0-or-later. See src, LICENSE and notices.'}
+ banner:{js:'// Guida MCP 1.2.0 · AGPL-3.0-or-later. See src, LICENSE and notices.'}
 });
 const roots=new Set();
 for(const filename of Object.keys(metafile.inputs)){

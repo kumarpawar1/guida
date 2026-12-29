@@ -33,20 +33,21 @@ function lessonPicture(block){
  const src=plateLanguage(block.img,S.lang===1?'it':'en');
  return imageHTML(src,S.lang===1?'Ingrandisci figura':block.caption||'Lesson figure','lesson-figure')
 }
+function questionImageSource(q,exam=false){return (exam||S.exam||S.original)?q.examImg:q.img}
 function questionPlate(q,exam){
- if(!q.img||!figures[q.img])return '';
- const original=!!(exam||S.exam||S.original),info=plateIndex[q.img]||[-1,1,1,'vector'];
- const scenic=!exam&&!S.exam&&!S.studio&&q.t<6&&/\/\d+\.svg$/.test(q.img);
+ const src=questionImageSource(q,exam);if(!src||!figures[src])return '';
+ const original=!!(exam||S.exam||S.original),info=plateIndex[src]||[-1,1,1,'vector'];
+ const scenic=!original&&!S.studio&&q.t<6&&/\/\d+\.svg$/.test(src);
  const layout=info[1]/info[2]>1.8?'wide':info[1]/info[2]<.82?'tall':info[3]==='junction'||info[3]==='lanes'?'detail':'standard';
  const style=scenic?'scenic':'plain '+layout;
- const picture=plateImage(q.img,'Figure for question '+q.n,'',original);
+ const picture=plateImage(src,'Figure for question '+q.n,'',original);
  const badge=`<span class="tool zoom" aria-hidden="true">${icon('maximize-2',18)}</span>`;
  return btn('zoom:'+q.n,(scenic?'<span class="pole"></span>':'')+picture+badge,'art '+style,'Enlarge figure')
 }
 function dismissPlate(){const d=$('#lightbox');if(d?.open)d.close()}
-function openPlate(src,name='Study figure',timed=false){
+function openPlate(src,name='Study figure',timed=false,examSrc=null){
  if(!src||!figures[src])return;
- const box=$('#lightbox'),meta=plateIndex[src],adapted=meta?.[0]>=0;
+ const box=$('#lightbox'),meta=plateIndex[src]||[-1,1,1],adapted=meta[0]>=0||!!(examSrc&&examSrc!==src);
  const pair=plateLanguage(src,'it')!==plateLanguage(src,'en');
  const locked=!!(timed||S.exam);
  let original=locked||!!S.original,current=src;
@@ -90,7 +91,7 @@ function openPlate(src,name='Study figure',timed=false){
    el.classList.toggle('on',selected);el.setAttribute('aria-pressed',String(selected))
   });
   picture.dataset.plate=current;
-  picture.src=plateURL(current,original);
+  picture.src=plateURL(original&&examSrc?examSrc:current,original);
   reset()
  }
  picture.onload=paint;

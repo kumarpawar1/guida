@@ -39,7 +39,7 @@ function nav(){
  $('#head').innerHTML=`<div class="wrap header-inner"><button class="brand" data-act="nav:0" aria-label="Guida home"><img src="assets/guida.svg" width="40" height="40" alt="">Guida<span>Patente B</span></button>
  <nav aria-label="Study">${pageNames.map((name,i)=>btn('nav:'+i,icon(icons[i],19)+(typeof Journey!=='undefined'?Journey.tab(i,name):name),page===i?'active':'','',page===i?'aria-current="page"':'')).join('')}</nav>
  <div class="header-end">${btn('goal',icon('flame',21)+d+(d===1?' day':' days'),'streak',d+' day study streak')}<span class="divider"></span>${tool('settings','settings','Study settings','',22)}</div></div>`;
- $('#foot').innerHTML=`<span>Guida · Patente B &nbsp; / &nbsp; Android 4.1.0</span><div class="row">${btn('about','Sources & credits')}</div>`;
+ $('#foot').innerHTML=`<span>Guida · Patente B &nbsp; / &nbsp; Android 4.2.0</span><div class="row">${btn('about','Sources & credits')}</div>`;
 }
 function render(up=false){
  const r=S.round;if(!page&&r&&r.ids[r.i]&&!r.answers[r.ids[r.i]]&&activeMode(r.ids[r.i])===0)r.helped=true;
@@ -81,7 +81,7 @@ function question(q,{graded=false,testing=false}={}){
  const mode=testing?2:graded?0:activeMode(q.n);
  let dual=!testing&&(graded||!mode||mode===1&&S.round.reveal);
  let hints=!testing&&(graded||mode!==2);
- return `${art(q,testing)}<div class="question-text ${q.img?'':'no-art'}">
+ return `${!q.official&&!testing?'<p class="muted small">Independent practice · Esercizio non ministeriale</p>':''}${art(q,testing)}<div class="question-text ${q.img?'':'no-art'}">
  <div class="line">${testing?'':tag('IT')}<div class="italian" lang="it">${hints?markWords(q):esc(q.it)}</div>${testing?'':say(q.it)}</div>
  ${dual?`<div class="line english">${tag('EN')}<div>${esc(q.en)}</div></div>`:!testing&&mode===1?btn('reveal',icon('eye',17)+'Show English','text-btn reveal'):''}</div>`
 }

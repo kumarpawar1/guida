@@ -64,7 +64,7 @@ public final class GuidaSmoke extends Instrumentation {
                 if ("true".equals(ready)) break;
                 Thread.sleep(1000);
             }
-            check("local study content","all.length===50 && words.length===6214 && lessons.length===25 && DRIVE_CARDS.length===105");
+            check("local study content","all.length===7070 && all.filter(n=>bank[n].official).length===7020 && words.length===6214 && lessons.length===25 && DRIVE_CARDS.length===105");
             if ("journey".equals(phase)) {
                 check("study data retained","S.scores['80004'].seen>=1 && S.stars['80004']");
                 tap("nav:5");check("licence journey","page===5 && document.querySelectorAll('.jnode').length===19");
@@ -137,7 +137,7 @@ public final class GuidaSmoke extends Instrumentation {
             } else if ("restore".equals(phase)) {
                 check("restored attempt after process restart", "document.querySelector('#feedback') && S.scores['80004'].seen===1 && S.stars['80004']");
                 tap("nav:3"); tap("begin");
-                check("fresh timed mock in Italian","S.exam.ids.length===30 && document.querySelector('#timer') && !document.querySelector('.english')");
+                check("fresh timed mock in Italian","S.exam.ids.length===30 && S.exam.ids.every(n=>bank[n].official) && document.querySelector('#timer') && !document.querySelector('.english')");
                 tap("flag");tap("examAnswer:1");tap("examGo:1");
                 check("exam writes through to Android storage", "JSON.parse(GuidaAndroid.getProgress()).exam.i===1 && Object.keys(S.exam.flags).length===1");
             } else if ("exam".equals(phase)) {
@@ -148,9 +148,10 @@ public final class GuidaSmoke extends Instrumentation {
                 check("native backup actions", "document.querySelector('#modal [data-act=export]') && document.querySelector('#modal [data-act=importBackup]')");
                 check("Android back closes dialog", "guidaBack()===true && !document.querySelector('#modal').open");
             } else if ("smoke".equals(phase)) {
-                check("fresh test device", "Object.keys(S.scores).length===0 && S.round.ids[0]==='80004'");
+                check("fresh test device", "Object.keys(S.scores).length===0 && S.round.ids[0]==='18924'");
                 check("two languages and sign", "document.querySelector('.italian') && document.querySelector('.english') && document.querySelector('.art img, .art svg')");
                 check("mobile layout", "document.documentElement.scrollWidth <= innerWidth+1");
+                eval("newRound('mix',['80004']);render()");
                 tap("bookmark:80004");tap("answer:1");
                 check("real answer stored", "document.querySelector('#feedback') && JSON.parse(GuidaAndroid.getProgress()).scores['80004'].correct===1");
                 check("bilingual feedback","document.querySelector('#feedback [lang=it]') && document.querySelector('#feedback .reason')");

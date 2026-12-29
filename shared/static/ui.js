@@ -20,7 +20,7 @@ function filters(){
  const r=S.round;
  modal('Choose practice',`<div class="split"><b>Questions per round</b>${seg(['5','10','20','30'],'size',[5,10,20,30].indexOf(S.size))}</div>
  <p class="muted">Choose a set to start a new round. Completed answers stay in your progress.</p>
- ${Object.entries(SETS).map(([k,label],i)=>{let n=subset(k).length;return btn('start:'+k,icon(['layers','clock-3','rotate-ccw','bookmark','languages','text-search','book-open'][i])+label+`<span class="push">${n.toLocaleString('en')}</span>`+icon('chevron-right',17),'list-btn '+(k===r.key?'focus':''),'',n?'':'disabled')}).join('')}
+ ${Object.entries(SETS).map(([k,label],i)=>{let n=subset(k).length;return btn('start:'+k,icon(['layers','clock-3','rotate-ccw','bookmark','languages','text-search','book-open','book-open'][i])+label+`<span class="push">${n.toLocaleString('en')}</span>`+icon('chevron-right',17),'list-btn '+(k===r.key?'focus':''),'',n?'':'disabled')}).join('')}
  <h3 class="spaced">By topic</h3>${ORDER.map(i=>btn('start:'+i,pair(topics[i].name,topics[i].it)+icon('chevron-right',17),'list-btn')).join('')}`)
 }
 function resultList(ids,a,isExam=false){
@@ -71,7 +71,7 @@ function exam(){
  <h2>Patente B · Simulazione d’esame</h2>
  <div class="exam-facts">${[['clipboard-check','30 questions'],['timer','20 minutes'],['circle-check','3 errors allowed']].map(([i,v])=>`<b>${icon(i)}${v}</b>`).join('')}</div>
  <p>Decide whether each Italian statement is true or false. You can change answers or flag a question before submitting. Blank answers count as errors.</p>
- <p class="muted">The timer keeps running if you leave. You’ll get bilingual explanations when you finish. The topic mix is a practice approximation.</p>
+ <p class="muted">The timer keeps running if you leave. You’ll get bilingual explanations when you finish. Questions are drawn from the 7,020-question official bank. The topic mix is a practice approximation.</p>
  <div class="split spaced">${seg(['Balanced','Random'],'mix',+(S.mix==='random'))}${btn('begin','Start exam'+icon('arrow-right',18),'primary')}</div></div></section>
  <aside class="card pad"><h2>${icon('history')}Recent exams</h2>${historyRows()}</aside></div>`
  const n=e.ids[e.i],q=bank[n];

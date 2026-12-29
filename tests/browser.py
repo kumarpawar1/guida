@@ -87,6 +87,30 @@ with tempfile.TemporaryDirectory() as tmp,sync_playwright() as pw:
    print('Failed at',p.url,errors[:6],p.inner_text('body')[:250])
    raise
   finally:ctx.close()
+ # Verify restored IDs, practice-only segregation and genuine exam image selection.
+ restored=browser.new_context(viewport={'width':360,'height':820})
+ p=restored.new_page();p.goto(base);p.wait_for_selector('[data-act="answer:1"]')
+ assert p.evaluate("[all.length, all.filter(n=>bank[n].official).length, subset('community').length]")==[7070,7020,50]
+ assert p.evaluate("(()=>{for(const mix of ['topics','random']){S.mix=mix;for(let i=0;i<20;i++){beginExam();if(S.exam.ids.length!==30||new Set(S.exam.ids).size!==30||!S.exam.ids.every(n=>bank[n].official))return false;S.exam=null}}return true})()")
+ qid=p.evaluate("all.find(n=>bank[n].official&&bank[n].examImg&&bank[n].img!==bank[n].examImg)")
+ assert qid
+ p.evaluate("n=>{S.exam=null;S.original=false;newRound('mix',[n]);render()}",qid)
+ p.wait_for_function("document.querySelector('.art img')?.naturalWidth>0")
+ assert p.evaluate("n=>document.querySelector('.art img').src===plateURL(bank[n].img)",qid)
+ p.locator('[data-act="zoom:'+str(qid)+'"]').click()
+ p.locator('[data-plate-action="original"]').click()
+ p.wait_for_function("n=>document.querySelector('#lightbox img')?.src===figures[bank[n].examImg]&&document.querySelector('#lightbox img').naturalWidth>0",arg=qid)
+ p.locator('[data-plate-action="close"]').click()
+ p.evaluate("n=>{beginExam();S.exam.ids[0]=n;page=3;render()}",qid)
+ p.wait_for_function("n=>document.querySelector('.art img')?.src===figures[bank[n].examImg]&&document.querySelector('.art img').naturalWidth>0",arg=qid)
+ p.locator('[data-act="zoom:'+str(qid)+'"]').click()
+ assert p.locator('[data-plate-action="study"]').count()==0
+ p.wait_for_function("n=>document.querySelector('#lightbox img')?.src===figures[bank[n].examImg]",arg=qid)
+ p.locator('[data-plate-action="close"]').click()
+ p.evaluate("()=>{S.exam=null;page=0;newRound('community');render()}")
+ assert 'Esercizio non ministeriale' in p.inner_text('.question')
+ print('PASS restored 7020 official questions, 50 independent exercises, 40 mock papers, official image and zoom')
+ restored.close()
  # Test the actual downloaded file with networking disabled from first launch.
  with zipfile.ZipFile(site/'Guida.zip') as archive:
   standalone=Path(tmp)/'Guida.html'

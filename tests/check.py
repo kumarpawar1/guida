@@ -1,6 +1,6 @@
 """Validate generated course, licensing boundary, quiz key uniqueness and cross-client parity."""
 from pathlib import Path
-import base64, json, zipfile, re, sys, hashlib
+import base64, json, zipfile, re, sys, hashlib, unicodedata
 from jsonschema import Draft202012Validator,FormatChecker
 from urllib.parse import urlparse
 root=Path(__file__).resolve().parents[1]
@@ -54,12 +54,35 @@ for img in load('manifest.webmanifest')['icons']:
  assert p.is_file() and p.read_bytes()[:4]==b'\x89PNG'
 if '--public' in sys.argv:
  assert data('edition')['edition']=='community'
- assert len(ids)==50 and all(q.startswith('8') for q in ids)
- assert not any(w.rglob('*.pdf')) and len(fig)==228
+ official=[r for g in data('bank') for r in g['statements'] if r.get('official',True)]
+ assert len(official)==7020 and len(ids)==7070 and sum(bool(r['exam_image']) for r in official)==3919
+ assert len({r['exam_image'] for r in official if r['exam_image']})==407
+ assert not any(w.rglob('*.pdf'))
  assert set(fig)==set(json.loads((root/'shared/FIGURES.json').read_text()))
- for src in fig.values():
-  assert src.startswith('data:image/svg+xml;base64,')
-  assert not re.search(rb'<script|<foreignObject|javascript:|data:image/(?:jpeg|png|gif)',base64.b64decode(src.split(',')[1]),re.I)
+ registry=json.loads((root/'shared/FIGURES.json').read_text())
+ for k,src in fig.items():
+  b=base64.b64decode(src.split(',')[1],validate=True)
+  assert hashlib.sha256(b).hexdigest()==registry[k]['sha256'],k
+  if src.startswith('data:image/svg+xml;base64,'):
+   assert not re.search(rb'<script|<foreignObject|javascript:|<!ENTITY',b,re.I),k
+  else:
+   assert src.startswith(('data:image/png;base64,','data:image/jpeg;base64,','data:image/gif;base64,')),k
+   assert 'official exam image' in registry[k]['basis'],k
+ source_index=json.loads((root/'shared/content/official-index.json').read_text())
+ assert len(source_index)==7020 and set(source_index)=={r['number'] for r in official}
+ for r in official:
+  expected=source_index[r['number']]
+  normalized=''.join(c.lower() for c in unicodedata.normalize('NFKC',r['italian_text']) if c.isalnum())
+  assert hashlib.sha256(normalized.encode()).hexdigest()==expected['text_sha256']
+  assert r['answer']==expected['answer'] and r['source_page']==expected['page']
+  if r['exam_image']:
+   assert 'official exam image' in registry[r['exam_image']]['basis'],r['number']
+   assert registry[r['exam_image']]['sha256']==expected['image_sha256'],r['number']
+  else:assert expected['image_sha256'] is None
+
+ assert len(json.loads((root/'shared/content/figure-audit.json').read_text())['records'])==541
+ assert hashlib.sha256((root/'shared/content/official-questions.json').read_bytes()).hexdigest()==data('audit')['quiz_entries_sha256']
+
  with zipfile.ZipFile(w/'Guida.zip') as z:
   assert z.testzip() is None
   assert not any(x.lower().endswith(('.pdf','.apk','.keystore','.jks')) for x in z.namelist())

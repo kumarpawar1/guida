@@ -6,7 +6,8 @@ const {execFileSync}=require('node:child_process');
 const html=execFileSync('python3',['-c','import sys,zipfile;sys.stdout.buffer.write(zipfile.ZipFile("dist/Guida.zip").read("Guida.html"))'],{maxBuffer:48000000,encoding:'utf8'});
 assert(!html.includes('<script src=')&&!html.includes('rel="stylesheet"'));
 const code=[...html.matchAll(/<script>([\s\S]*?)<\/script>/gi)].map(m=>m[1].replace(/\nlaunch\(\);\s*$/,''));
-const expected=fs.readFileSync('dist/data/TT2112.pdf');
+const edition=JSON.parse(fs.readFileSync('dist/data/edition.json','utf8'));
+const expected=fs.existsSync('dist/data/TT2112.pdf')?fs.readFileSync('dist/data/TT2112.pdf'):null;
 const cache=new Map(),normal=new Map();
 const indexedDB={open(){
  const req={};queueMicrotask(()=>{
@@ -33,9 +34,9 @@ function make(hasStore=true){
 (async()=>{
  let a=make();await a.run('launch()');
  assert(a.el('#app').innerHTML.includes('Plan your path to B'));
- assert.equal(a.run('all.length'),7020);
+ assert.equal(a.run('all.length'),edition.officialQuestions+edition.additionalPractice);
  assert.equal(a.run('words.length'),6214);
- assert.deepEqual(Buffer.from(a.run('window.OFFLINE.tt2112'),'base64'),expected);
+ if(expected)assert.deepEqual(Buffer.from(a.run('window.OFFLINE.tt2112'),'base64'),expected);else assert.equal(a.run('window.OFFLINE.tt2112'),undefined);
  assert.equal(a.run('window.OFFLINE.journey.steps.length'),19);
  assert.equal(a.run('LicenceBrowser.status(0).mode'),'visit');
  const act=arg=>a.run('Journey.handle('+JSON.stringify(arg)+')');
@@ -43,7 +44,7 @@ function make(hasStore=true){
  for(const [k,v] of Object.entries({age:'yes',nation:'other',res:'reg',stay:'long',place:'MI',city:'Milano',lic:'none',gear:'manual',medical:'ordinary',support:'no'}))a.el('#j-'+k).value=v;
  act('stay');act('done-1');act('doc-permit');await a.run('LicenceBrowser.flush()');
  assert.equal(cache.size,0);
- assert(!normal.get('guida.v1').includes('Milano'));
+ assert(!normal.get(edition.edition==='community'?'guida.community.v1':'guida.v1').includes('Milano'));
  act('remember');await act('confirm');await a.run('LicenceBrowser.flush()');
  assert.equal(cache.get('record').key.extractable,false);assert.equal(cache.get('record').key.algorithm.name,'AES-GCM');
  assert(!Buffer.from(cache.get('record').data).includes('Milano'));
@@ -52,9 +53,10 @@ function make(hasStore=true){
  assert(a.el('#app').innerHTML.includes('Milano')&&a.el('#app').innerHTML.includes('1 / 18'));
  act('to-docs');assert(a.el('#app').innerHTML.includes('Residence permit or card'));
  act('to-form');assert(a.el('#app').innerHTML.includes('MILANO'));
- const pdf=await a.run('JourneyPDF.create({isForm:true,val:k=>({office:"MILANO",surname:"Esempio",given:"Prova",sex:"F",born:"Milano",bp:"MI",state:"IT",dob:"2000-01-01",nation:"ITALIANA",tax:"XXXXXXXXXXXXXXX1",city:"Milano",prov:"MI",street:"Esempio",number:"1",postal:"20100"})[k.slice(2)]||""})'.replace('JourneyPDF.create','document.getElementById("j-accept").checked=true;JourneyPDF.create'));
+ if(expected){const pdf=await a.run('JourneyPDF.create({isForm:true,val:k=>({office:"MILANO",surname:"Esempio",given:"Prova",sex:"F",born:"Milano",bp:"MI",state:"IT",dob:"2000-01-01",nation:"ITALIANA",tax:"XXXXXXXXXXXXXXX1",city:"Milano",prov:"MI",street:"Esempio",number:"1",postal:"20100"})[k.slice(2)]||""})'.replace('JourneyPDF.create','document.getElementById("j-accept").checked=true;JourneyPDF.create'));
  assert.equal(Buffer.from(pdf,'base64').subarray(0,4).toString(),'%PDF');
- assert.equal(await a.run('PDFLib.PDFDocument.load("'+pdf+'").then(x=>x.getPageCount())'),14);
+ assert.equal(await a.run('PDFLib.PDFDocument.load("'+pdf+'").then(x=>x.getPageCount())'),14);}
+ else{assert(a.el('#app').innerHTML.includes('j-f-template'));}
  const cal=a.run('LicenceBrowser.calendar(["2028-02-29","2028-02-29","2027-12-31"])');
  assert.equal((cal.match(/BEGIN:VEVENT/g)||[]).length,2);
  assert(cal.includes('20280301\r\n')&&cal.includes('20280101\r\n')&&cal.includes('TRIGGER:-P1D')&&!cal.includes('Milano'));
@@ -91,7 +93,7 @@ function make(hasStore=true){
  assert(a.el('#app').innerHTML.includes('18 / 18'));
  console.log('PASS all 19 stages, theory resit, certified and private driving, practical pass and restart');
  act('to-info');act('erase');await act('confirm');
- assert.equal(cache.size,0);assert(normal.has('guida.v1'));
+ assert.equal(cache.size,0);assert(normal.has(edition.edition==='community'?'guida.community.v1':'guida.v1'));
  await older.run('LicenceBrowser.save("{}")');assert.equal(older.run('LicenceBrowser.status(0).mode'),'conflict');
  assert.equal(cache.size,0);
  a=make(false);await a.run('launch()');

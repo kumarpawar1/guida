@@ -36,7 +36,7 @@ function search(records,query){
  }).filter(pair=>pair[1]>0).sort((a,b)=>b[1]-a[1]).map(pair=>pair[0])
 }
 function topicList({topic_id}={}){
- if(!topic_id)return {course:rows.length===7020?'Guida 4.0.0':'Guida Community 4.1 · independent practice items',questions:rows.length,sections:sections.length,terms:dict.length,
+ if(!topic_id)return {course:'Guida Community 4.2 · Official A/B bank',official_questions:rows.filter(q=>q.official).length,practice_only:rows.filter(q=>!q.official).length,questions:rows.length,sections:sections.length,terms:dict.length,
   videos:new Set(clips.map(c=>c.lesson)).size,chapters:clips.length,topics:list.map(t=>({...header(t),questions:t.questions,sections:t.sections}))};
  const t=get(topics,topic_id,'topic');
  return {topic:header(t),sections:sections.filter(s=>s.topic===topic_id).map(mini)}
@@ -55,7 +55,8 @@ function choose({question_id,query,topic_id,chapter_id,exclude_ids=[],illustrate
   if(!options.length)fail('No unused question matched. Try a shorter search, clear one filter or restart this set.');
   q=options[Math.floor(Math.random()*options.length)];
  }
- const output={question_id:q.id,mode,it:q.it,figure_id:q.figure,choices:['VERO','FALSO']};
+ if(mode==='exam'&&!q.official)fail('This is a practice-only exercise. Use an official exam ID.');
+ const output={question_id:q.id,mode,it:q.it,figure_id:mode==='exam'?q.exam_figure:q.figure,choices:['VERO','FALSO']};
  if(mode!=='exam')output.topic=header(topics.get(q.topic));
  if(mode==='bilingual')output.en=q.en;
  return output
@@ -90,12 +91,12 @@ function lesson({section_id,query,question_id}){
 function illustration({question_id,section_id,original=false}){
  if(Boolean(question_id)===Boolean(section_id))fail('Select a question_id or a section_id.');
  const q=question_id?question(question_id):null;
- if(q?.figure)return {question_id:q.id,figure_id:q.figure,kind:original?'Original exam figure':'Study figure'};
+ if(q?.figure)return {question_id:q.id,figure_id:original&&q.official?q.exam_figure:q.figure,kind:original&&q.official?'Original exam figure':'Study figure'};
  const s=get(bySection,section_id||q.section,'section');
  return {figure_id:s.figure,kind:q?'Related study diagram. This question has no exam figure.':'Study diagram',
   ...mini(s),labels:s.labels}
 }
-const approvedFigures=new Set([...rows.map(q=>q.figure).filter(Boolean),...sections.map(s=>s.figure)]);
+const approvedFigures=new Set([...rows.flatMap(q=>[q.figure,q.exam_figure]).filter(Boolean),...sections.map(s=>s.figure)]);
 function image(id,original=false){
  if(!approvedFigures.has(id))fail('No matching illustration.');
  const f=original?(originals[id]||id):id;
@@ -108,7 +109,7 @@ function mock(){
  const used=new Set();
  const extra=shuffle(list.filter(t=>t.safety)).slice(0,exam.count-list.length);
  const ids=shuffle([...list,...extra].map(t=>{
-  const q=shuffle(groups.get(t.topic)).find(q=>!used.has(strip(q.it)));
+  const q=shuffle(groups.get(t.topic).filter(q=>q.official)).find(q=>!used.has(strip(q.it)));
   if(!q)fail('Try generating another exam.');
   used.add(strip(q.it));return q.id
  }));
@@ -122,6 +123,7 @@ function gradeExam({paper,answers}){
  const errors=[];
  ids.forEach((id,i)=>{
   const q=question(id),mark=normAnswer(marks[i]);
+  if(!q.official)fail('This paper contains a practice-only question. Start a new official-bank mock.');
   if(mark!==q.key)errors.push({number:i+1,question_id:q.id,submitted:mark||'blank',answer:q.key,topic_id:q.topic});
  });
  return {questions:exam.count,correct:exam.count-errors.length,errors:errors.length,passed:errors.length<=exam.max_errors,

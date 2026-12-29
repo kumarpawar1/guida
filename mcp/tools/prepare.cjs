@@ -8,7 +8,7 @@ const sharp=require('sharp'),assert=require('node:assert/strict');
 process.chdir(path.join(__dirname,'..'));
 const assets=path.resolve(__dirname,'../../android/app/src/main/assets');
 const read=name=>fs.readFileSync(path.join(assets,name),'utf8');
-const full=JSON.parse(read('data/edition.json')).officialBank;
+const edition=JSON.parse(read('data/edition.json'));
 const load=name=>JSON.parse(read('data/'+name+'.json'));
 const js=Array.from(read('index.html').matchAll(/<script src="([^"]+)"/g),m=>read(m[1]).replace(/\nlaunch\(\);\s*$/,'')).join('\n');
 const out=vm.runInNewContext(js+'\n'+`
@@ -21,7 +21,7 @@ const part=(t,k)=>(t+1)+'.'+(k+1);
 const stripLinks=s=>s?.replace(/\\[([^\\]]+)\\]\\([^)]+\\)/g,'$1').trim();
 const rows=all.map(n=>{
  const q=bank[n];return {id:n,topic:q.t+1,section:part(q.t,sectionFor(q)),chapter:chapter(questionCue(q)),
- figure:img(q.img),it:q.it,en:q.en,key:q.a?'VERO':'FALSO',why_en:q.why,why_it:q.perche};
+ figure:img(q.img),exam_figure:img(q.examImg),official:q.official,it:q.it,en:q.en,key:q.a?'VERO':'FALSO',why_en:q.why,why_it:q.perche};
 });
 const sections=lessons.flatMap((list,t)=>list.map((s,k)=>{
  const d=atlasData.get(t,k),i=d.focus;
@@ -42,8 +42,10 @@ return ({rows,sections,clips,dict,list,figs:imgs.map((x,i)=>({original:figures[x
 `,{load,atob,btoa,window:{},document:{querySelector(){return {}},addEventListener(){}},
  GuidaAndroid:{},setTimeout,clearTimeout,console},{timeout:65000});
 const {figs,...db}=out;
-assert.deepEqual([db.rows.length,db.clips.length,db.sections.length,db.dict.length,db.list.length,figs.length],[full?7020:50,265,283,6214,25,full?541:228]);
-if(full)assert.equal(db.rows.filter(q=>q.figure).length,3919);
+assert.deepEqual([db.rows.length,db.clips.length,db.sections.length,db.dict.length,db.list.length,figs.length],[edition.officialQuestions+edition.additionalPractice,265,283,6214,25,imgsCount()]);
+function imgsCount(){return Object.keys(load('figures')).length}
+assert.equal(db.rows.filter(q=>q.official).length,7020);
+assert.equal(db.rows.filter(q=>q.official&&q.exam_figure).length,3919);
 const file=name=>'data/art/'+name+'.png';
 fs.mkdirSync('data/art',{recursive:true});
 const decode=uri=>Buffer.from(uri.split(',')[1],'base64');
@@ -66,6 +68,7 @@ async function main(){
   await raster(s.figure,Buffer.from(s.svg),780);delete s.svg
  }
  fs.writeFileSync('data/catalog.json',JSON.stringify(db));
+ for(const n of ['Figure-provenance.json','Official-source.json'])fs.copyFileSync(path.join(assets,'legal',n),'notices/'+n);
  fs.writeFileSync('notices/Figure-map.json',JSON.stringify(Object.fromEntries(figs.map(f=>[f.name,f.key])),null,2));
  console.log('Prepared',db.rows.length,'questions,',db.sections.length,'study panels,',db.dict.length,'terms and',db.clips.length,'chapters');
 }

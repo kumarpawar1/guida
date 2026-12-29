@@ -46,7 +46,7 @@ function testAtlas(){
    assert.equal(m.quiz.missed.size,N)
   }
  }
- assert.equal(total,283);assert.equal(bare,193);assert.equal(motion.size,6);
+ assert.equal(total,283);assert.equal(bare,load('edition').edition==='community'?194:193);assert.equal(motion.size,6);
  assert.equal(JSON.stringify(S),copy);
  const chart=atlasData.get(8,5);
  assert(atlasArt.draw(chart,0,0,{speed:90,time:1,decel:5}).includes('87.5 m'));

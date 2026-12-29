@@ -7,7 +7,7 @@ out=root/'out'
 m=root/'mcp'
 out.mkdir(exist_ok=True)
 assert json.loads((root/'web/dist/data/edition.json').read_text())['edition']=='community'
-assert len(json.loads((m/'data/catalog.json').read_text())['rows'])==50
+assert len(json.loads((m/'data/catalog.json').read_text())['rows'])==7070
 with zipfile.ZipFile(out/'Guida-Community.mcpb','w',compression=zipfile.ZIP_DEFLATED) as z:
  for name in ['manifest.json','README.md','LICENSE','icon.png','dist/server.cjs','data','ui','notices','skills']:
   item=m/name
@@ -27,7 +27,7 @@ for path,d in json.loads((m/'package-lock.json').read_text())['packages'].items(
  components.append(item)
 for lib,version,licence in [('android-gradle-plugin','8.11.1','Apache-2.0'),('gradle','8.13','Apache-2.0'),('junit','4.13.2','EPL-1.0'),('Lucide','0.468.0','ISC AND MIT'),('DM Sans','variable','OFL-1.1'),('pdf-lib','vendored','MIT'),('SRS-kit','vendored','BSD-3-Clause'),('FSRS','vendored','MIT')]:
  components.append(dict(type='library',name=lib,version=version,licenses=[{'license':{'name':licence}}]))
-obj={'bomFormat':'CycloneDX','specVersion':'1.5','version':1,'metadata':{'component':{'name':'Guida Community','type':'application','version':'4.1.0'}},'components':components}
+obj={'bomFormat':'CycloneDX','specVersion':'1.5','version':1,'metadata':{'component':{'name':'Guida Community','type':'application','version':'4.2.0'}},'components':components}
 (out/'sbom.cdx.json').write_text(json.dumps(obj,indent=2)+'\n')
 print('Inventory',len(components),'components')
 

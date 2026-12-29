@@ -11,7 +11,7 @@ TEMP="$(mktemp -d "$OUT/check.XXXXXX")"
 trap 'rm -rf "$TEMP"' EXIT
 mkdir -p "$TEMP"/{classes,dex}
 "$TOOLS/aapt2" link -I "$PLATFORM" --manifest tests/AndroidManifest.xml \
-   --min-sdk-version 28 --target-sdk-version 36 --version-code 10 --version-name 4.1.0 -o "$TEMP/tests.apk"
+   --min-sdk-version 28 --target-sdk-version 36 --version-code 11 --version-name 4.2.0 -o "$TEMP/tests.apk"
 java -m jdk.compiler/com.sun.tools.javac.Main -source 8 -target 8 -encoding UTF-8 \
    -bootclasspath "$PLATFORM:$TOOLS/core-lambda-stubs.jar" -d "$TEMP/classes" tests/GuidaSmoke.java
 mapfile -t classes < <(find "$TEMP/classes" -name '*.class' -print)

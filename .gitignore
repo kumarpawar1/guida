@@ -51,3 +51,6 @@ shared/static/data/audit.json
 guida-backup*
 *progress*.json
 Guida-*.json
+
+mcp/notices/Figure-provenance.json
+mcp/notices/Official-source.json
