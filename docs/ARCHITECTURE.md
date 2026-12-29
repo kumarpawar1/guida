@@ -34,3 +34,7 @@ The native Java activity supplies local resources through an internal HTTPS orig
 Use explicit learning export and restore between **matching editions**. Keep the latest copy from the source device and export the destination before replacing history. The journey PDF and calendar exports are readable documents. They cannot restore browser encryption keys. Reconnect checks for a newer course, not an automatic merge of personal history.
 
 For a future user-controlled sync, use separate opt-in learning collections with immutable attempt IDs and revisioned bookmark removals. Merge only equal course IDs. Recompute spaced repetition from ordered attempts, retain deletion tombstones and resolve incompatible exam snapshots explicitly. Never synchronise identity fields, filled forms or medical material by default. A central database or auth service would add obligations without enabling any necessary 4.1 feature.
+
+## Optional study synchronization foundation
+
+The experimental [encrypted study relay](../sync/README.md) shares the existing backup envelope and reset/restore validation boundary. It is not deployed or connected by default. Local-only study and administrative data remain unchanged; any future client integration must use an explicit opt-in and keep administrative documents and identity information off the relay.
