@@ -2,7 +2,7 @@
 'use strict';
 const Journey=(()=>{
  const F=LicenceFlow,G=()=>LicenceBrowser;
- let db,original,custom=null,s=F.blank(),tabId='home',trail=[],error='',unavailable=false,approve;
+ let db,original,rulesReview=false,s=F.blank(),tabId='home',trail=[],error='',unavailable=false,approve;
  const t=x=>Array.isArray(x)?x[s.lang]:String(x).split('~')[s.lang]??x;
  const tr=x=>esc(t(x)),money=n=>n==null?'—':(n/100).toLocaleString(s.lang?'it-IT':'en-IE',{style:'currency',currency:'EUR'}),date=d=>d?d.split('-').reverse().join('/'):'—';
  const names={home:'My licence~La mia patente',profile:'My route~Percorso',docs:'Documents~Documenti',pay:'Payments~Pagamenti',services:'Services~Servizi',costs:'Cost calculator~Calcolo costi',driving:'Driving log~Diario di guida',help:'Ask Guida~Chiedi a Guida',form:'TT2112',info:'Data & privacy~Dati e privacy',dates:'Deadlines~Scadenze',revision:'Study plan~Piano di studio'};
@@ -24,14 +24,13 @@ const Journey=(()=>{
  const list=()=>F.readiness(db,s),step=id=>list().find(x=>x.id===+id),next=()=>list().find(a=>!a.optional&&!a.done&&!a.dep.length);
  function save(optIn=false){
   if(unavailable)return;
-  return G().save(JSON.stringify({schema:1,s,custom}),optIn)
+  return G().save(JSON.stringify({schema:1,s,custom:null,rulesReview}),optIn)
  }
  async function init(){
   try{
    original=db=window.OFFLINE?.journey||await (await fetch('data/journey.json')).json();
    const raw=await G().load();if(raw===null)throw Error();
-   if(raw){const v=JSON.parse(raw);if(v.schema!==1||!v.s)throw Error();
-    s={...F.blank(),...v.s};if(v.custom)db=custom=F.validate(original,v.custom)}
+   if(raw){const restored=F.restoreJourney(original,JSON.parse(raw));s=restored.s;rulesReview=restored.rulesReview}
   }catch{unavailable=true;error='Could not read the licence data. Saving is paused. Reload before erasing.~Dati patente non accessibili. Salvataggio sospeso. Ricarica prima di cancellarli.'}
  }
  function enter(home=false,k=''){
@@ -296,26 +295,26 @@ const Journey=(()=>{
    box('ChatGPT & Claude · MCP',note('Optional Milan prompt for Guida MCP 1.1. Copy it yourself. Agent text is a draft. Check official sources.~Richiesta facoltativa per Milano con Guida MCP 1.1. Copiala tu. La risposta è una bozza. Verifica le fonti ufficiali.')+`<label class="ji"><textarea id="j-agent" rows="6" readonly>${esc(prompt)}</textarea></label>`+B('select-agent','Select prompt~Seleziona testo','jl'))
  }
  function info(){
-  return box('Your control~Controllo dei dati',note('Choose whether to remember this journey. Saved records are encrypted in this browser and can be opened by anyone using this browser profile. Closing a private window or clearing site data can erase them. The Android app, other web addresses and study backups are separate. TT2112 entries clear when leaving the form. Erasing removes local records and imported rules. Delete downloaded PDFs and calendar events separately.~Scegli se salvare il percorso. I dati sono cifrati nel browser e visibili a chiunque usi questo profilo. Chiudendo una finestra privata o cancellando i dati del sito puoi perderli. App Android, altri indirizzi web e backup di studio sono separati. I campi TT2112 si svuotano uscendo dal modulo. La cancellazione rimuove anche le regole importate. Elimina PDF ed eventi del calendario separatamente.')+
+  return box('Your control~Controllo dei dati',note('Choose whether to remember this journey. Saved records are encrypted in this browser and can be opened by anyone using this browser profile. Closing a private window or clearing site data can erase them. The Android app, other web addresses and study backups are separate. TT2112 entries clear when leaving the form. Erasing removes local records and review reminders. Delete downloaded PDFs and calendar events separately.~Scegli se salvare il percorso. I dati sono cifrati nel browser e visibili a chiunque usi questo profilo. Chiudendo una finestra privata o cancellando i dati del sito puoi perderli. App Android, altri indirizzi web e backup di studio sono separati. I campi TT2112 si svuotano uscendo dal modulo. La cancellazione rimuove anche i promemoria di verifica. Elimina PDF ed eventi del calendario separatamente.')+
    note('External sites and apps apply their own policies. Guida does not book, charge, certify or represent you. Only you submit official requests.~Siti e app esterni applicano le loro regole. Guida non prenota, incassa, certifica o rappresenta. Solo tu invii le richieste ufficiali.')+links(['law','gdpr'])+
    B('erase','Erase licence data~Cancella dati patente','jb danger'))+
-   box('Rules & sources~Regole e fonti',note([db.version+' · checked '+date(db.verified),db.version+' · verifica '+date(db.verified)])+note('A local data pack can change rules and amounts without an app update. Only load a trusted copy. Imports are marked unverified. Confirm current requirements before acting.~Un file locale può aggiornare regole e importi senza aggiornare l’app. Carica solo copie attendibili. Le importazioni sono indicate come non verificate. Conferma i requisiti prima di agire.')+row(B('import','Load JSON~Carica JSON','jb','upload')+(custom?B('restore','Use built-in rules~Ripristina regole incluse'):''))+links(Object.keys(db.sources)))
+   box('Rules & sources~Regole e fonti',note([db.version+' · checked '+date(db.verified),db.version+' · verifica '+date(db.verified)])+note('Only the reviewed rules included in this release are used for calculations. A JSON check can confirm an exact match; an external file cannot replace them. Get reviewed updates through Guida releases and confirm current requirements with UMC.~Solo le regole verificate incluse in questa versione sono usate nei calcoli. Il controllo JSON conferma una corrispondenza esatta; un file esterno non può sostituirle. Usa gli aggiornamenti Guida e verifica i requisiti con l’UMC.')+row(B('import','Check JSON against this release~Confronta JSON con questa versione','jb','upload'))+links(Object.keys(db.sources)))
  }
  function view(){
   if(!db)return warn('Unable to load the guide. Study is available.~Guida non caricata. Studio disponibile.');
   const screens={home,profile,docs:documents,pay:payments,driving,revision,services,costs:budget,dates:deadlines,info,help,form:()=>JourneyPDF.wizard({t,tr,box,group,input,pick,note,warn,B,links,s,db})};
   const isStep=tabId.startsWith('step');
   const body=isStep?detail(step(+tabId.slice(4))):screens[tabId]();
-  return `<div class="journey ${tabId==='home'?'jhome':'jsub'}" lang="${s.lang?'it':'en'}"><div class="jtop">${tabId==='home'?`<h1>${tr(names.home)}</h1>`:`<div class="jbreadcrumbs">${B('home',names.home,'jl')}<span>/</span><h1>${isStep?tr('Step~Tappa')+' '+tabId.slice(4):tr(names[tabId])}</h1></div>`}${browserStatus()}<div class="jlang">${btn('journey:lang-0','EN',!s.lang?'jl active':'jl','English','aria-pressed="'+(!s.lang)+'"')}${btn('journey:lang-1','IT',s.lang?'jl active':'jl','Italiano','aria-pressed="'+!!s.lang+'"')}</div></div>${error?warn(error):''}${custom?warn('Imported data · unverified~Dati importati · non verificati'):''}${F.today()>db.reviewAfter?warn('Check for updated rules before acting.~Verifica nuove regole prima di procedere.'):''}
+  return `<div class="journey ${tabId==='home'?'jhome':'jsub'}" lang="${s.lang?'it':'en'}"><div class="jtop">${tabId==='home'?`<h1>${tr(names.home)}</h1>`:`<div class="jbreadcrumbs">${B('home',names.home,'jl')}<span>/</span><h1>${isStep?tr('Step~Tappa')+' '+tabId.slice(4):tr(names[tabId])}</h1></div>`}${browserStatus()}<div class="jlang">${btn('journey:lang-0','EN',!s.lang?'jl active':'jl','English','aria-pressed="'+(!s.lang)+'"')}${btn('journey:lang-1','IT',s.lang?'jl active':'jl','Italiano','aria-pressed="'+!!s.lang+'"')}</div></div>${error?warn(error):''}${rulesReview?warn('Previously imported rules are no longer active. Your recorded progress and expenses are retained. Affected payment checks are reopened. Recheck dates, paid fees and training requirements with UMC.~Le regole importate in precedenza non sono più attive. Progressi e spese sono conservati. Ricontrolla le ricevute riaperte, le date e i requisiti di guida con l’UMC.')+row(B('ackrules','I will recheck~Ricontrollerò','jl')):''}${F.today()>db.reviewAfter?warn('Check for updated rules before acting.~Verifica nuove regole prima di procedere.'):''}
    ${!s.p.place&&!['profile','home','info','help'].includes(tabId)?row(B('to-profile','Personalise this plan first~Personalizza il percorso','jb solid','route')):''}${body}
    <div class="jfoot">${tabId!=='home'?B('home',names.home,'jl','route'):''}${B('to-info',names.info,'jl','shield-check')}<small>${date(db.verified)} · ${tr('Independent guide · verify with UMC~Guida indipendente · verifica con UMC')}</small></div></div>`
  }
  function importRules(raw){
   try{
    if(!raw||raw.length>450000)throw Error();
-   const v=F.validate(original,JSON.parse(raw));
-   verify(['Unverified file '+v.version+'. Replace the active data and recalculate?','File non verificato '+v.version+'. Sostituire i dati e ricalcolare?'],()=>{db=custom=v;save();if(page===5)render(true)})
-  }catch{toast(t('File rejected. Use a valid Guida data pack.~File rifiutato. Usa dati Guida validi.'))}
+   F.validate(original,JSON.parse(raw));
+   toast(t('File matches this release. No rules changed.~Il file corrisponde a questa versione. Nessuna regola modificata.'))
+  }catch{toast(t('File does not match the reviewed release. No rules changed.~Il file non corrisponde alla versione verificata. Nessuna regola modificata.'))}
  }
  function verify(question,fn){
   approve=fn;
@@ -337,13 +336,13 @@ const Journey=(()=>{
    recover();if(tabId==='profile'){refreshProfile();recover()}
    if(tabId==='help')$('#j-draft').innerHTML=phrase(+val('phrase'));return
   }
-  if(cmd==='erase')return verify('Remove licence records and rules? Study progress and external files stay intact.~Eliminare i dati e le regole della patente? Progressi e file esterni restano intatti.',async()=>{
+  if(cmd==='erase')return verify('Remove licence records and review reminders? Study progress and external files stay intact.~Eliminare i dati e i promemoria di verifica della patente? Progressi e file esterni restano intatti.',async()=>{
    if(!await G().erase())return message('Erase failed~Cancellazione non riuscita');
-   s=F.blank();db=original;error='';unavailable=false;custom=null;navigate('home')
+   s=F.blank();db=original;error='';unavailable=false;rulesReview=false;navigate('home')
   });
   if(cmd==='remember')return verify('Save this journey in this browser? Anyone using this browser profile can open it. Study exports exclude it.~Salvare in questo browser? Chi usa questo profilo del browser potrà leggere il percorso. Il backup di studio lo esclude.',()=>save(true));
   if(cmd==='import'){G().readRules(importRules);return}
-  if(cmd==='restore'){custom=null;db=original;changed(true);return}
+  if(cmd==='ackrules'){rulesReview=false;changed(true);return}
   if(cmd==='profile'||cmd==='stay'){
    const p=values();if(!p.age||!p.nation||!p.res||!p.gear||!p.lic||!p.city||!/^[A-Z]{2}$/.test(p.place)||p.nation==='other'&&!p.stay)return invalid();
    if(['lic','issued','confirm','place','nation','res','stay','age'].some(k=>p[k]!==s.p[k])){s.done[1]=false;s.clearance=false}

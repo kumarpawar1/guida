@@ -8,10 +8,10 @@ RepoType: git
 Repo: https://github.com/kumarpawar1/guida.git
 AutoName: Guida Community
 Builds:
-  - versionName: 5.0.0
-    versionCode: 12
+  - versionName: 5.0.1
+    versionCode: 13
     disable: Pending stable tag, public history eligibility, F-Droid scanner and independent build review
-    commit: v5.0.0
+    commit: v5.0.1
     subdir: android
     gradle:
       - yes

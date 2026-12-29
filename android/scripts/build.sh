@@ -16,7 +16,7 @@ export LC_ALL=C.UTF-8
 sed 's/<manifest /<manifest package="org.guida.patenteb" /' "$SRC/AndroidManifest.xml" > "$TEMP/AndroidManifest.xml"
 "$TOOLS/aapt2" compile --dir "$SRC/res" -o "$TEMP/res.zip"
 "$TOOLS/aapt2" link -I "$PLATFORM" --manifest "$TEMP/AndroidManifest.xml" \
-   --min-sdk-version 28 --target-sdk-version 36 --version-code 12 --version-name 5.0.0 --rename-manifest-package org.guida.patenteb.community \
+   --min-sdk-version 28 --target-sdk-version 36 --version-code 13 --version-name 5.0.1 --rename-manifest-package org.guida.patenteb.community \
    -A "$SRC/assets" --java "$TEMP/gen" -o "$TEMP/Guida.apk" "$TEMP/res.zip"
 mapfile -t sources < <(find "$TEMP/gen" "$SRC/java" -name '*.java' -print)
 java -m jdk.compiler/com.sun.tools.javac.Main -source 8 -target 8 -encoding UTF-8 \

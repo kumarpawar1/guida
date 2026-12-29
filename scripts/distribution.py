@@ -29,7 +29,7 @@ for prefix,lock in [('mcp',m/'package-lock.json'),('vendor',root/'packaging/vend
   components.append(item)
 for lib,version,licence in [('android-gradle-plugin','8.11.1','Apache-2.0'),('gradle','8.13','Apache-2.0'),('junit','4.13.2','EPL-1.0'),('Lucide','0.468.0','ISC AND MIT'),('DM Sans','variable','OFL-1.1')]:
  components.append(dict(type='library',name=lib,version=version,licenses=[{'license':{'name':licence}}]))
-obj={'bomFormat':'CycloneDX','specVersion':'1.5','version':1,'metadata':{'component':{'name':'Guida Community','type':'application','version':'5.0.0'}},'components':components}
+obj={'bomFormat':'CycloneDX','specVersion':'1.5','version':1,'metadata':{'component':{'name':'Guida Community','type':'application','version':'5.0.1'}},'components':components}
 (out/'sbom.cdx.json').write_text(json.dumps(obj,indent=2)+'\n')
 print('Inventory',len(components),'components')
 

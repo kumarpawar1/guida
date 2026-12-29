@@ -1,5 +1,13 @@
 # Changes
 
+## 5.0.1 (critique review candidate) — 2026-12-29
+
+- Prevent unverified local regulatory packs from replacing reviewed data; preserve saved journey records and remind users to recheck.
+- Protect web study progress from stale tabs with explicit conflict recovery.
+- Validate restored mock timers and official-only active questions; retain valid legacy practice records separately.
+- Fix bilingual language semantics, scoped keyboard shortcuts, CSP-safe retry, translation review cues and bandwidth documentation.
+- Add reusable independent critic instructions and regression coverage.
+
 ## 5.0.0 (release candidate) — 2026-12-29
 
 - Shared official-only study coach: topic and concept coverage, independent answers, due retention, tagged mistakes, answer-time evidence and unseen-question evidence in recent mocks; personalised practice plans. No unsupported probability of passing.

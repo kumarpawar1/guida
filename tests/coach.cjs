@@ -7,6 +7,8 @@ for(const id of ids)scores[id]={seen:2,solo:2,won:2,soloRun:2,due:now+86400000};
 const e={ids,answers:Object.fromEntries(rows.slice(0,30).map(q=>[q.id,q.answer])),start:now-600000,finished:now-5000,novel:30};
 const old={...e,ids:[...ids.slice(0,29),'80000']};
 assert.equal(C.assess(rows,scores,[e,old],now).excluded,1);
+assert.equal(C.assess(rows,scores,[{...e,start:now-3600000}],now).excluded,1);
+assert.equal(C.assess(rows,scores,[{...e,start:now+1000,finished:now+2000}],now).excluded,1);
 assert.equal(C.assess(rows,scores,[e],now).total.retained,30);
 assert.equal(C.assess(rows,scores,[e],now).stage,'gather');
 assert.equal(C.assess(rows,scores,[{...e,novel:undefined},e,e],now).freshEvidence,false);

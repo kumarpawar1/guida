@@ -1,4 +1,4 @@
-# Release verification · 28 December 2026
+# Historical 4.1 release verification · 28 December 2026
 
 ## Verified in a Linux cloud workspace
 
@@ -22,3 +22,7 @@ The [first device run that reached the app](https://github.com/kumarpawar1/guida
 ## Still requires external verification
 
 Testing on a physical Android handset and an iOS home screen remains open. Device tests must use an expendable profile. An Android phone with a saved journey is inappropriate for the destructive instrumentation suite. No release key, app store account or external deployment access is embedded. Production signing, handset checks and a live Codespace are separate from CI. A code scan and npm advisory check cannot guarantee security. Web form autofill requires an exact template match. Government action and current training status must be verified with the office. No legal or GDPR certification is asserted.
+
+## 5.0.x follow-up
+
+The 4.1 figures above are preserved for historical reproducibility. The restored 5.0.0 course contains 7,020 official questions and 50 independent exercises. See the [5.0 Pages and build run](https://github.com/kumarpawar1/guida/actions/runs/52526539282), [Android emulator run](https://github.com/kumarpawar1/guida/actions/runs/52526161976) and [independent critique](CRITIQUE.md). The 5.0.1 review gate adds restored-exam integrity and multi-tab storage regression tests. Consult the current CI run for its actual results; a test definition is not a successful hosted run.

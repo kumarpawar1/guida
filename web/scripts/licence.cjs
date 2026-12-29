@@ -58,8 +58,18 @@ assert.equal(F.costs(db,s).estimate,7440);assert.equal(F.costs(db,s).saving,null
 s.docs.apply=true;s.budget.package='500';s.budget.excluded='0';for(const k of F.variable)s.budget[k]={plan:'10'};
 s.budget.photos.paid='12';s.budget.repeat.final=true;
 const c=F.costs(db,s);assert.equal(c.estimate,15640);assert.equal(c.actual,5440);assert.equal(c.left,10200);assert.equal(c.saving,34360);
-for(const change of [r=>r.fees[0].cents=-50,r=>r.sources.mit.url='https://invalid.invalid',r=>r.limits.wait=0,r=>r.steps[2].after=[],r=>r.steps[2].actor='other',r=>r.regimes.new.hours=[1],r=>r.steps.pop()]){
+for(const change of [r=>r.fees[0].cents=-50,r=>r.sources.mit.url='https://invalid.invalid',r=>r.limits.wait=0,r=>r.steps[2].after=[],r=>r.steps[2].actor='other',r=>r.regimes.new.hours=[1],r=>r.steps.pop(),r=>r.limits.theory=365,r=>r.fees[0].cents=1,r=>r.fees[0].code='EVIL',r=>r.verified='2099-01-01',r=>r.reviewAfter='2099-01-01',r=>r.steps[0].instructions[0][0]='Unreviewed instructions',r=>r.sources.mit.url='https://www.mit.gov.it/unreviewed']){
  const x=clone(db);change(x);assert.throws(()=>F.validate(db,x))
 }
+assert.equal(F.validate(db,JSON.parse(JSON.stringify(db))),db);
+const manipulated=clone(db);manipulated.fees[0].cents=1;
+const recovered=F.restoreJourney(db,{schema:1,s:{p:{place:'MI',city:'Synthetic'},date:{filed:'2026-07-12'}},custom:manipulated});
+assert.equal(recovered.rulesReview,true);assert.equal(recovered.s.p.city,'Synthetic');assert.equal(recovered.s.date.filed,'2026-07-12');
+assert.equal(F.restoreJourney(db,{schema:1,s:{},custom:clone(db)}).rulesReview,false);
+const fee=db.fees[0].id,oldSaved={schema:1,s:{docs:{[fee]:true},budget:{[fee]:{paid:'0.01',final:true}}},custom:manipulated};
+const migrated=F.restoreJourney(db,oldSaved);
+assert.equal(migrated.s.docs[fee],false);assert.equal(migrated.s.budget[fee].paid,'0.01');assert.equal(migrated.s.budget[fee].final,false);assert.equal(oldSaved.s.docs[fee],true);
+assert.equal(F.costs(db,migrated.s).lines.find(x=>x.k===fee).left,db.fees[0].cents-1);
+assert.equal(F.restoreJourney(db,{schema:1,s:{},rulesReview:true}).rulesReview,true);
 console.log('PASS bilingual records, profiles, expired documents, fees, dates, resits, both programmes, private practice and imports');
 

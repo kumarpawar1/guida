@@ -14,7 +14,7 @@ The page uses relative URLs, hash navigation, a versioned cache and a downloadab
 
 ## Android signing
 
-The original personal app is org.guida.patenteb, version 4.0.0 code 8. Keep its signer separate. This project builds org.guida.patenteb.community, version 5.0.0 code 12. Debug signing keys are disposable. The debug installation is for testing only. An unsigned AAB is not an installer. A lasting signing key must be generated and backed up under the owner's control before the first production release. The original signer is unavailable here.
+The original personal app is org.guida.patenteb, version 4.0.0 code 8. Keep its signer separate. This project builds org.guida.patenteb.community, version 5.0.1 code 13. Debug signing keys are disposable. The debug installation is for testing only. An unsigned AAB is not an installer. A lasting signing key must be generated and backed up under the owner's control before the first production release. The original signer is unavailable here.
 
 The draft workflow is disabled unless GUIDA_RELEASE is enabled. Restrict its release environment to reviewed main commits. Protect it with a reviewer. Set COMMUNITY_KEYSTORE_BASE64, COMMUNITY_ALIAS, COMMUNITY_STORE_PASSWORD and COMMUNITY_KEY_PASSWORD as environment secrets and COMMUNITY_CERT_SHA256 as the lowercase expected fingerprint without separators. Never put secrets in issues, logs, PRs or chat. Verify the signed package before publishing the draft and preserve the matching source tag. The standard test workflow uses no release key.
 

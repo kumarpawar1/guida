@@ -4,11 +4,11 @@
 
 Study driving theory in English and Italian, prepare for a mock exam and plan an independent licence application in Milan. The native Android app uses Java and a restricted, local WebView. The installable web edition, offline HTML and read-only Model Context Protocol server use the same course inputs.
 
-**Community 5.0.0** includes the 7,020 official A/B questions from the list published 30 October 2026, 50 additional practice-only questions, 283 bilingual lesson sections, 6,214 terms, 31 video lessons and the 19-stage Milan licence workflow. Mock exams use official questions and original Ministry illustrations. [Official list and image provenance](docs/COURSE-PROVENANCE.md). The new **Progress → Study coach** uses local concept, mistake, novelty and unaided-answer evidence to recommend practice; **Lessons → Scenarios** provides seven bilingual interactive decisions. Settings offers encrypted manual transfer. Weekly official-source fingerprints are reviewed before rules change. Exam performance never guarantees passing. [5.0 guide](docs/COACH.md).
+**Community 5.0.1** includes the 7,020 official A/B questions from the list published 30 October 2026, 50 additional practice-only questions, 283 bilingual lesson sections, 6,214 terms, 31 video lessons and the 19-stage Milan licence workflow. Mock exams use official questions and original Ministry illustrations. [Official list and image provenance](docs/COURSE-PROVENANCE.md). The new **Progress → Study coach** uses local concept, mistake, novelty and unaided-answer evidence to recommend practice; **Lessons → Scenarios** provides seven bilingual interactive decisions. Settings offers encrypted manual transfer. Weekly official-source fingerprints are reviewed before rules change. Exam performance never guarantees passing. [5.0 guide](docs/COACH.md).
 
 **Italiano**. Guida Community offre 7.020 quesiti ministeriali, 50 esercizi originali, lezioni bilingui e il percorso per privatisti a Milano. Apri **My licence → IT → Crea percorso**. Le simulazioni utilizzano solo i quesiti ministeriali e le figure originali. I dati restano sul dispositivo. Verifica scadenze, requisiti e tariffe presso l'ufficio competente.
 
-[Phone guide](docs/PHONE.md) · [Architecture](docs/ARCHITECTURE.md) · [Privacy](SECURITY.md) · [Costs](docs/COSTS.md) · [Verification](docs/QA.md) · [Contributing](CONTRIBUTING.md) · [Attribution](NOTICE.md) · [F-Droid readiness](docs/F-DROID.md)
+[Phone guide](docs/PHONE.md) · [Architecture](docs/ARCHITECTURE.md) · [Privacy](SECURITY.md) · [Costs](docs/COSTS.md) · [Verification](docs/QA.md) · [Contributing](CONTRIBUTING.md) · [Attribution](NOTICE.md) · [F-Droid readiness](docs/F-DROID.md) · [Independent critique](docs/CRITIQUE.md)
 
 ## Browser development
 

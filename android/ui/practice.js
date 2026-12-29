@@ -39,13 +39,16 @@ function nav(){
  $('#head').innerHTML=`<div class="wrap header-inner"><button class="brand" data-act="nav:0" aria-label="Guida home"><img src="assets/guida.svg" width="40" height="40" alt="">Guida<span>Patente B</span></button>
  <nav aria-label="Study">${pageNames.map((name,i)=>btn('nav:'+i,icon(icons[i],19)+(typeof Journey!=='undefined'?Journey.tab(i,name):name),page===i?'active':'','',page===i?'aria-current="page"':'')).join('')}</nav>
  <div class="header-end">${btn('goal',icon('flame',21)+d+(d===1?' day':' days'),'streak',d+' day study streak')}<span class="divider"></span>${tool('settings','settings','Study settings','',22)}</div></div>`;
- $('#foot').innerHTML=`<span>Guida · Patente B &nbsp; / &nbsp; Android 5.0.0</span><div class="row">${btn('about','Sources & credits')}</div>`;
+ $('#foot').innerHTML=`<span>Guida · Patente B &nbsp; / &nbsp; Android 5.0.1</span><div class="row">${btn('about','Sources & credits')}</div>`;
+}
+function restoredExamNotice(){
+ return S.restoreNotice?'<div class="callout warn" role="status">An invalid or incompatible saved exam was removed; other study progress is retained. / Una simulazione salvata non valida è stata rimossa; gli altri progressi sono conservati. '+btn('dismissRestoreNotice','Dismiss / Chiudi','text-btn')+'</div>':''
 }
 function render(up=false){
  const r=S.round;if(!page&&r&&r.ids[r.i]&&!r.answers[r.ids[r.i]]&&activeMode(r.ids[r.i])===0)r.helped=true;
  save();document.documentElement.classList.toggle('dark',S.dark);nav();
  const screen=[practice,learn,vocab,exam,progress,()=>Journey.view()][page];document.title=pageNames[page]+' · Guida';
- $('#app').innerHTML=(!storageOK||inputIssue?`<div class="callout warn">${inputIssue?'Saved data could not be read. Export this session before leaving. Restore a backup in settings to resume saving.':'Could not save your progress on this device. Export a backup before leaving.'} ${btn('export','Export progress','text-btn')}</div>`:'')+screen();
+ $('#app').innerHTML=(!storageOK||inputIssue?`<div class="callout warn">${inputIssue?'Saved data could not be read. Export this session before leaving. Restore a backup in settings to resume saving.':'Could not save your progress on this device. Export a backup before leaving.'} ${btn('export','Export progress','text-btn')}</div>`:'')+restoredExamNotice()+screen();
  if(up)window.scrollTo(0,0)
 }
 function week(){

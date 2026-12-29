@@ -44,6 +44,8 @@ jobs:
           python tests/safety.py --index
           python tests/watch.py
           node tests/coach.cjs
+          node tests/study-storage.cjs
+          node tests/restore-exam.cjs
           node --test sync/tests.mjs
           python scripts/assemble.py
           bash scripts/build-web.sh
