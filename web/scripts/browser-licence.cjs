@@ -98,6 +98,15 @@ function make(hasStore=true){
  assert.equal(cache.size,0);
  a=make(false);await a.run('launch()');
  assert.equal(a.run('LicenceBrowser.status(0).mode'),'blocked');assert(a.el('#app').innerHTML.includes('Plan your path'));
+ assert.equal(Object.keys(flow.officeDirectory.choices).length,97);
+ for(const [place,city] of [['TO','Torino'],['MB','Monza']]){
+  act('to-profile');set({age:'yes',nation:'it',res:'reg',place,city,lic:'none',gear:'manual',medical:'ordinary',support:'no'});act('stay');act('to-services');
+  const html=a.el('#app').innerHTML;
+  assert(html.includes('Portale · Uffici UMC')&&html.includes('Portale · Medici'));
+  assert(!html.includes('ASST · Municipio 1'));
+  assert(html.includes(place==='TO'?'Official directory choice: Torino (TO)':'No exact match for your province code'));
+ }
+ console.log('PASS official national office choice and missing-code handling, non-Milan provider filtering');
  console.log('PASS offline study, 19-step guide, opt-in encryption, reload, calendar, TT2112, deletion, stale tab and storage fallback')
 })().catch(err=>{console.error(err.message?.slice(0,220),String(err.stack).split('\n').filter(l=>l.trim().startsWith('at ')).slice(0,4));process.exitCode=1});
 

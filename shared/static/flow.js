@@ -11,6 +11,9 @@ const LicenceFlow=(()=>{
   const end=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,0)).getUTCDate();
   d.setUTCDate(Math.min(v,end)+days);return iso(d)
  }
+ // Office lookup labels only, not a residence-province list or local procedure verification.
+ const officeDirectory=Object.freeze({checked:'2026-12-29',url:'https://www.ilportaledellautomobilista.it/gms/?pp=servizi-online&cp=gsm',choices:Object.freeze({"AL":"Alessandria","AN":"Ancona","AO":"Aosta","AP":"Ascoli Piceno","AQ":"L'Aquila","AR":"Arezzo","AT":"Asti","AV":"Avellino","BA":"Bari","BG":"Bergamo","BI":"Biella","BL":"Belluno","BN":"Benevento","BO":"Bologna","BR":"Brindisi","BS":"Brescia","BZ":"Bolzano","CA":"Cagliari","CB":"Campobasso","CE":"Caserta","CH":"Chieti","CN":"Cuneo","CO":"Como","CR":"Cremona","CS":"Cosenza","CT":"Catania","CZ":"Catanzaro","FE":"Ferrara","FG":"Foggia","FI":"Firenze","FO":"Forli' e Cesena","FR":"Frosinone","GE":"Genova","GO":"Gorizia","GR":"Grosseto","IM":"Imperia","IS":"Isernia","KR":"Crotone","LC":"Lecco","LE":"Lecce","LI":"Livorno","LO":"Lodi","LT":"Latina","LU":"Lucca","MC":"Macerata","MI":"Milano","MN":"Mantova","MO":"Modena","MS":"Massa Carrara","MT":"Matera","NA":"Napoli","NO":"Novara","NU":"Nuoro","OR":"Oristano","PA":"Palermo","PC":"Piacenza","PD":"Padova","PE":"Pescara","PG":"Perugia","PI":"Pisa","PN":"Pordenone","PR":"Parma","PS":"Pesaro e Urbino","PT":"Pistoia","PV":"Pavia","PZ":"Potenza","RA":"Ravenna","RC":"Reggio Calabria","RE":"Reggio nell'Emilia","RG":"Ragusa","RI":"Rieti","RM":"Roma","RN":"Rimini","RO":"Rovigo","SA":"Salerno","SI":"Siena","SO":"Sondrio","SP":"La Spezia","SR":"Siracusa","SS":"Sassari","SV":"Savona","TA":"Taranto","TE":"Teramo","TN":"Trento","TO":"Torino","TR":"Terni","TS":"Trieste","TV":"Treviso","UD":"Udine","VA":"Varese","VB":"Verbano - Cusio - Ossola","VC":"Vercelli","VE":"Venezia","VI":"Vicenza","VR":"Verona","VT":"Viterbo","VV":"Vibo Valentia"})});
+ const officeChoice=code=>Object.prototype.hasOwnProperty.call(officeDirectory.choices,String(code||'').toUpperCase())?officeDirectory.choices[String(code).toUpperCase()]:null;
  const blank=()=>({lang:0,p:{},done:{},docs:{},expiry:{},date:{},marks:{},written:[],road:[],lessons:[],extra:[],skills:{},quotes:[],budget:{},regime:'',clearance:false});
  const direct=s=>s.p.lic==='a'&&s.p.confirm==='yes';
  const foreign=s=>['eu','foreign','other'].includes(s.p.lic);
@@ -155,6 +158,6 @@ const LicenceFlow=(()=>{
   for(let k in db.items)if(v.items[k].condition!==db.items[k].condition||v.items[k].src!==db.items[k].src)throw Error('item');
   return v
  }
- return {iso,today,valid,add,blank,direct,foreign,eligible,applies,plan,passed,dates,attempts,allowed,modules,within,trained,logOK,validTraining,readiness,money,variable,costs,validate}
+ return {officeDirectory,officeChoice,iso,today,valid,add,blank,direct,foreign,eligible,applies,plan,passed,dates,attempts,allowed,modules,within,trained,logOK,validTraining,readiness,money,variable,costs,validate}
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=LicenceFlow;

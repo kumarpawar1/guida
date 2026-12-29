@@ -48,7 +48,7 @@ fi
 # A disposable test key signs both the test app and the instrumentation.
 adb install -t android/build/manual/Guida-device.apk
 adb install -t android/build/manual/Guida-tests.apk
-for phase in smoke restore exam journey reopen visuals videos; do
+for phase in smoke restore exam journey reopen visuals videos coach coachRestore; do
   adb shell am force-stop "$app"
   adb logcat -c
   timeout 180 adb shell am instrument -w -e phase "$phase" \

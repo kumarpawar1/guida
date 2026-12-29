@@ -22,6 +22,8 @@ async function exercise(transport){
   assert.equal(tools.length,14);
   const journey=await ok("licence_journey",{stage:2,stay_evidence:"long"});assert(journey.structuredContent.items.permit);
   const desk=await ok("licence_desk",{subject:"fees"});assert.equal(desk.structuredContent.fees[1].cents,4240);
+  const national=await ok("licence_desk",{subject:"directory",province:"TO"});assert.equal(national.structuredContent.directory.choice,"Torino");assert(!national.structuredContent.office);
+  const other=await ok("licence_journey",{stage:8,location:"MB"});assert.equal(other.structuredContent.office_lookup.choice,null);
   assert.ok(tools.every(t=>t.annotations.readOnlyHint&&!t.annotations.openWorldHint));
   assert.equal(tools.find(t=>t.name==='get_question')._meta.ui.resourceUri,cardUri);
   const {contents}=await client.readResource({uri:cardUri});

@@ -5,6 +5,14 @@ from http.server import SimpleHTTPRequestHandler,ThreadingHTTPServer
 import functools,os,shutil,tempfile,threading,zipfile
 BASE=Path(__file__).resolve().parents[1]
 class Static(SimpleHTTPRequestHandler):
+ # WebKit's Playwright offline emulation aborts even cached navigation/file
+ # loads. Disconnect the real origin instead, leaving the SW able to operate.
+ blocked=False
+ def do_GET(self):
+  if Static.blocked:
+   self.close_connection=True
+   return
+  super().do_GET()
  def log_message(self,*a):pass
  def end_headers(self):
   for line in (BASE/'web/ui/_headers').read_text().splitlines():
@@ -18,9 +26,12 @@ with tempfile.TemporaryDirectory() as tmp,sync_playwright() as pw:
  server=ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Static,directory=tmp))
  threading.Thread(target=server.serve_forever,daemon=True).start()
  base='http://127.0.0.1:%s/guida/'%server.server_port
- browser=pw.chromium.launch(executable_path=os.getenv('CHROMIUM') or None,headless=True)
+ engine=os.getenv('GUIDA_BROWSER','chromium')
+ if engine not in {'chromium','webkit'}:raise ValueError('Unsupported browser engine '+engine)
+ browser=getattr(pw,engine).launch(executable_path=(os.getenv('CHROMIUM') or None) if engine=='chromium' else None,headless=True)
  for width in [360,1280]:
-  ctx=browser.new_context(viewport={'width':width,'height':820},is_mobile=width<500,has_touch=width<500)
+  mobile={'user_agent':pw.devices['iPhone 13']['user_agent']} if engine=='webkit' and width<500 else {}
+  ctx=browser.new_context(viewport={'width':width,'height':820},is_mobile=width<500,has_touch=width<500,**mobile)
   p=ctx.new_page()
   errors=[]
   p.on('pageerror',lambda e:errors.append(str(e)))
@@ -41,7 +52,11 @@ with tempfile.TemporaryDirectory() as tmp,sync_playwright() as pw:
    hit("answer:1")
    p.wait_for_selector('#feedback')
    assert p.locator('#feedback [lang=it]').count()>0
-   assert p.evaluate("navigator.serviceWorker.ready.then(r=>!!r.active)")
+   assert p.evaluate("Promise.race([navigator.serviceWorker.ready.then(r=>!!r.active),new Promise(resolve=>setTimeout(()=>resolve(false),30000))])")
+   for _ in range(60):
+    if p.evaluate("!!navigator.serviceWorker.controller"):break
+    p.wait_for_timeout(500)
+   assert p.evaluate("!!navigator.serviceWorker.controller")
    p.reload()
    p.wait_for_selector('#feedback')
    assert p.evaluate('!!navigator.serviceWorker.controller')
@@ -53,7 +68,8 @@ with tempfile.TemporaryDirectory() as tmp,sync_playwright() as pw:
    hit('journey:lang-1')
    assert 'La mia patente' in p.inner_text('.journey')
    if os.environ.get('GUIDA_SHOTS'):p.screenshot(path=os.environ['GUIDA_SHOTS']+'/'+str(width)+'.png')
-   ctx.set_offline(True)
+   if engine=='webkit':Static.blocked=True
+   else:ctx.set_offline(True)
    p.goto(base+'#licence/docs')
    p.reload()
    p.wait_for_selector('.journey')
@@ -70,8 +86,12 @@ with tempfile.TemporaryDirectory() as tmp,sync_playwright() as pw:
    layout()
    hit('nav:0')
    assert p.locator('#feedback').count()==1
-   ctx.set_offline(False)
+   if engine=='webkit':Static.blocked=False
+   else:ctx.set_offline(False)
    assert p.evaluate("navigator.onLine")
+   if engine=='webkit' and width<500:
+    p.locator('#pwa-install').click()
+    assert 'Safari' in p.inner_text('#pwa-note')
    if width==1280:
     worker=site/'sw.js'
     worker.write_text(worker.read_text().replace('const version=prefix+', "const version=prefix+'v2'+"))
@@ -82,11 +102,13 @@ with tempfile.TemporaryDirectory() as tmp,sync_playwright() as pw:
     p.wait_for_selector('#feedback')
     assert len(p.evaluate("caches.keys()"))==1
    assert not errors,errors[:5]
-   print('PASS Chromium',width,'quiz, feedback, IT, layout, offline reload, journeys, study, exams, reconnect',len(assets))
+   print('PASS '+engine,width,'quiz, feedback, IT, layout, offline reload ('+('server disconnect' if engine=='webkit' else 'network emulation')+'), journeys, study, exams, reconnect',len(assets))
   except Exception:
    print('Failed at',p.url,errors[:6],p.inner_text('body')[:250])
    raise
-  finally:ctx.close()
+  finally:
+   Static.blocked=False
+   ctx.close()
  # Verify restored IDs, practice-only segregation and genuine exam image selection.
  restored=browser.new_context(viewport={'width':360,'height':820})
  p=restored.new_page();p.goto(base);p.wait_for_selector('[data-act="answer:1"]')
@@ -110,6 +132,19 @@ with tempfile.TemporaryDirectory() as tmp,sync_playwright() as pw:
  p.evaluate("()=>{S.exam=null;page=0;newRound('community');render()}")
  assert 'Esercizio non ministeriale' in p.inner_text('.question')
  print('PASS restored 7020 official questions, 50 independent exercises, 40 mock papers, official image and zoom')
+ p.goto(base+'#licence/profile')
+ p.wait_for_selector('#j-place')
+ for k,v in {'age':'yes','nation':'it','res':'reg','lic':'none','gear':'manual','medical':'ordinary','support':'no'}.items():p.locator('#j-'+k).select_option(v)
+ p.locator('#j-place').fill('TO')
+ p.locator('#j-city').fill('Torino')
+ p.locator('[data-act="journey:stay"]').click()
+ p.goto(base+'#licence/services')
+ p.wait_for_selector('.journey .jc')
+ assert 'Official directory choice: Torino (TO)' in p.inner_text('.journey')
+ assert 'ASST · Municipio 1' not in p.inner_text('.journey')
+ assert p.locator('.journey a[href*="ricerca-medici-certificatori"]').count()>0
+ assert p.evaluate("document.documentElement.scrollWidth<=innerWidth+1")
+ print('PASS national office label, correct provider filtering, doctor registry and mobile layout')
  restored.close()
  # New coach, scenario and encrypted transfer end-to-end.
  coached=browser.new_context(viewport={'width':360,'height':820})
@@ -150,7 +185,15 @@ with tempfile.TemporaryDirectory() as tmp,sync_playwright() as pw:
  with zipfile.ZipFile(site/'Guida.zip') as archive:
   standalone=Path(tmp)/'Guida.html'
   standalone.write_bytes(archive.read('Guida.html'))
- isolated=browser.new_context(viewport={'width':360,'height':820},offline=True)
+ isolated=browser.new_context(viewport={'width':360,'height':820},offline=engine=='chromium')
+ # WebKit rejects file navigation in its simulated offline mode. Block
+ # any HTTP(S) request and require that the single file requests none.
+ attempted=[]
+ if engine=='webkit':
+  def deny(route):
+   attempted.append(route.request.url);route.abort()
+  isolated.route('http://**/*',deny)
+  isolated.route('https://**/*',deny)
  offline=isolated.new_page()
  offline.set_default_timeout(15000)
  failures=[]
@@ -162,6 +205,7 @@ with tempfile.TemporaryDirectory() as tmp,sync_playwright() as pw:
  offline.wait_for_selector('.journey .jnode')
  assert offline.locator('.journey .jnode').count()==19
  assert not failures,failures
+ assert not attempted,attempted
  print('PASS standalone Guida.html, offline first launch, bilingual feedback and 19 steps')
  isolated.close()
  browser.close()

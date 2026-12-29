@@ -14,7 +14,7 @@ jobs:
   web:
     name: Course, web and MCP
     runs-on: ubuntu-latest
-    timeout-minutes: 18
+    timeout-minutes: 22
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -29,6 +29,7 @@ jobs:
       - run: |
           python -m pip install -r tests/requirements.txt
           python -m playwright install --with-deps chromium --only-shell
+          python -m playwright install --with-deps webkit
           python tests/safety.py --index
           python tests/watch.py
           node tests/coach.cjs
@@ -36,6 +37,7 @@ jobs:
           bash scripts/build-web.sh
           python tests/check.py --public
           python tests/browser.py
+          GUIDA_BROWSER=webkit python tests/browser.py
       - run: |
           npm ci --prefix mcp --ignore-scripts --no-audit --no-fund
           npm audit --prefix mcp --audit-level=moderate
