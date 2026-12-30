@@ -1,0 +1,62 @@
+name: Deploy reviewed static Cloudflare preview
+# workflow_dispatch is available only after this file exists on the default branch.
+# Initial migration preview may use the same reviewed script manually.
+on:
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: Open same-repo PR number
+        required: true
+      run:
+        description: Successful verify.yml PR run ID
+        required: true
+      head:
+        description: Reviewed PR head SHA
+        required: true
+      digest:
+        description: Published preview artifact SHA-256 (64 lowercase hex characters, no prefix)
+        required: true
+permissions:
+  contents: read
+  actions: read
+  pull-requests: read
+concurrency:
+  group: cloudflare-preview
+  cancel-in-progress: false
+jobs:
+  preview:
+    if: github.ref == 'refs/heads/main' && github.actor == github.repository_owner
+    environment: cloudflare-preview
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Download verified static artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ inputs.pr }}
+          RUN: ${{ inputs.run }}
+          HEAD: ${{ inputs.head }}
+          DIGEST: ${{ inputs.digest }}
+        run: |
+          python3 packaging/cloudflare/preview.py prepare --pr "$PR" --run "$RUN" --head "$HEAD" --digest "$DIGEST" --output "${RUNNER_TEMP}/guida-preview" --record "${RUNNER_TEMP}/guida-preview.json"
+      - name: Install pinned deployment tool
+        run: npm ci --prefix packaging/cloudflare --ignore-scripts --no-audit --no-fund
+      - name: Deploy only to dedicated staging Pages project
+        env:
+          PR: ${{ inputs.pr }}
+          RUN: ${{ inputs.run }}
+          HEAD: ${{ inputs.head }}
+          DIGEST: ${{ inputs.digest }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          GUIDA_CF_PREVIEW_ENABLED: ${{ vars.GUIDA_CF_PREVIEW_ENABLED }}
+          GUIDA_CF_FREE_REVIEWED_UTC: ${{ vars.GUIDA_CF_FREE_REVIEWED_UTC }}
+        run: |
+          python3 packaging/cloudflare/preview.py deploy --pr "$PR" --run "$RUN" --head "$HEAD" --digest "$DIGEST" --output "${RUNNER_TEMP}/guida-preview" --record "${RUNNER_TEMP}/guida-preview.json"

@@ -1,0 +1,21 @@
+// Copy to a private, ignored wrangler.local.jsonc only after account Free-plan review.
+// No valid database or public pilot is configured by this example.
+{
+ "name": "guida-study-pilot",
+ "main": "index.mjs",
+ "compatibility_date": "2026-12-30",
+ "workers_dev": true,
+ "preview_urls": false,
+ "observability": {"enabled": false},
+ "vars": {
+   "SYNC_MODE": "closed",
+   "ALLOWED_ORIGINS": "",
+   "MAX_CHANNELS": "500"
+ },
+ "d1_databases": [{
+   "binding": "DB",
+   "database_name": "guida-study-pilot",
+   "database_id": "00000000-0000-0000-0000-000000000000",
+   "migrations_dir": "migrations"
+ }]
+}

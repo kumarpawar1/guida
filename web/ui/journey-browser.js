@@ -136,7 +136,7 @@ const LicenceBrowser=(()=>{
    document.querySelectorAll('.journey [id^="j-f-"],.journey #j-accept').forEach(e=>{e.value='';e.checked=false})
   });
   window.addEventListener('hashchange',()=>{
-   if(!S||S.exam)return;
+   if(!S||S.exam||GuidaSyncPilot.applying())return;
    const dest=route();if(dest){training=false;deckSession=null;closeModal();closeVideo(false);dismissPlate();Journey.open(dest)}
    else if(page===5)go(0)
   })

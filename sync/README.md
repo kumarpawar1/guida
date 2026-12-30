@@ -32,3 +32,6 @@ Deletion removes the active database record, not all historical backups or stora
 ## Build and verification
 
 `node --test sync/tests.mjs` uses real local HTTP and SQLite with the existing Guida crypto helpers to check encrypted round-trip, bad password and authorization, private file permissions, no plaintext at rest, revision conflicts, deletion, CORS, payload and channel caps, and rate limits. No external service or real user data is needed. See `server.mjs`, `client.mjs` and `tests.mjs`.
+
+## Cloudflare adapter
+The closed D1/Worker pilot is in [worker/](worker/README.md). It shares the browser transport and existing encrypted envelope; the Node relay remains the self-hosted reference. The pilot accepts 768 KiB serialized backups (not the Node default 5 MiB). Oversized study is not discarded; keep a manual encrypted export. Normal web builds and Android continue without any sync endpoint or network permission.

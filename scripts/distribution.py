@@ -18,7 +18,7 @@ with zipfile.ZipFile(out/'Guida-Community.mcpb') as z:
 shutil.copy2(root/'web/dist/Guida.zip',out/'Guida-Web.zip')
 components=[]
 # Distinct source paths keep the MCP and dependency-rebuild inventories traceable.
-for prefix,lock in [('mcp',m/'package-lock.json'),('vendor',root/'packaging/vendor/package-lock.json')]:
+for prefix,lock in [('mcp',m/'package-lock.json'),('vendor',root/'packaging/vendor/package-lock.json'),('worker-tests',root/'sync/worker/package-lock.json'),('cloudflare-tools',root/'packaging/cloudflare/package-lock.json')]:
  for path,d in json.loads(lock.read_text())['packages'].items():
   if not path:continue
   name=path.split('node_modules/')[-1];ver=d['version']

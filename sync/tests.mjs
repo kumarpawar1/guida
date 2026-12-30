@@ -55,3 +55,18 @@ test('bounded rate limiting',async()=>{
  assert.equal((await fetch(url)).status,429);
  }finally{await relay.close()}
 });
+test('delete and recreate cannot accept a stale revision, even with exact ciphertext replay',async()=>{
+ const relay=createRelay({file:':memory:'});
+ try{
+  await new Promise(resolve=>relay.server.listen(0,'127.0.0.1',resolve));
+  const pair=makePairing(),url='http://127.0.0.1:'+relay.server.address().port+'/v1/channels/'+pair.channel;
+  const payload=await coach.seal({version:1,scores:{}},'synthetic-passphrase-only-test');
+  const headers={Authorization:'Bearer '+pair.accessKey,'Content-Type':'application/json'};
+  const a=await fetch(url,{method:'PUT',headers:{...headers,'If-None-Match':'*'},body:payload});
+  assert.equal(a.status,200);const old=a.headers.get('etag');
+  assert.equal((await fetch(url,{method:'DELETE',headers:{...headers,'If-Match':old}})).status,204);
+  const b=await fetch(url,{method:'PUT',headers:{...headers,'If-None-Match':'*'},body:payload});
+  assert.equal(b.status,200);assert.notEqual(b.headers.get('etag'),old);
+  assert.equal((await fetch(url,{method:'PUT',headers:{...headers,'If-Match':old},body:payload})).status,412);
+ }finally{await relay.close()}
+});
