@@ -20,6 +20,13 @@ class Static(SimpleHTTPRequestHandler):
     k,v=line.strip().split(': ',1);self.send_header(k,v)
   super().end_headers()
 
+class CleanURL(Static):
+ # Cloudflare Pages' extension-less HTML canonical URL.
+ def do_GET(self):
+  if not Static.blocked and self.path=='/index.html':
+   self.send_response(308);self.send_header('Location','/');self.end_headers();return
+  super().do_GET()
+
 with tempfile.TemporaryDirectory() as tmp,sync_playwright() as pw:
  site=Path(tmp)/'guida'
  shutil.copytree(BASE/'web/dist',site)
@@ -255,5 +262,25 @@ with tempfile.TemporaryDirectory() as tmp,sync_playwright() as pw:
  assert not attempted,attempted
  print('PASS standalone Guida.html, offline first launch, bilingual feedback and 19 steps')
  isolated.close()
+ # Cloudflare's root /index.html redirect used to break SW installation with
+ # redirect:error. Test a new root origin without changing the existing GH
+ # Pages subpath test, including a real service worker-controlled offline reload.
+ clean=ThreadingHTTPServer(('127.0.0.1',0),functools.partial(CleanURL,directory=site))
+ threading.Thread(target=clean.serve_forever,daemon=True).start()
+ origin='http://127.0.0.1:%s/'%clean.server_port
+ ctx=browser.new_context(viewport={'width':360,'height':820})
+ try:
+  assert ctx.request.get(origin+'index.html',max_redirects=0).status==308
+  p=ctx.new_page();p.goto(origin);p.wait_for_selector('[data-act="answer:1"]')
+  p.wait_for_function('() => navigator.serviceWorker.controller !== null',timeout=45000)
+  assert p.evaluate("caches.match(new URL('index.html',location.href)).then(r=>!!r)")
+  p.locator('[data-act="answer:1"]').first.click();p.wait_for_selector('#feedback')
+  p.evaluate('studyStore.flush()')
+  if engine=='webkit':Static.blocked=True
+  else:ctx.set_offline(True)
+  p.reload();p.wait_for_selector('#feedback')
+  print('PASS canonical HTML redirect root, scoped caching and offline progress reload')
+ finally:
+  Static.blocked=False;ctx.close();clean.shutdown()
  browser.close()
  server.shutdown()

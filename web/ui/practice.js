@@ -33,7 +33,7 @@ function refreshStudyNotice(){
  if(banner)banner.innerHTML=studyNotice()
 }
 function save(){
- if(inputIssue||!studyStore)return;
+ if(inputIssue||!studyStore||(typeof GuidaSyncPilot!=='undefined'&&GuidaSyncPilot.applying()))return;
  return studyStore.save(JSON.stringify(S))
 }
 function modal(title,content,wide=false){
@@ -41,7 +41,7 @@ function modal(title,content,wide=false){
  el.innerHTML=`<div class="split modal-header"><h2 id="modalName">${esc(title)}</h2>${tool('close','x','Close')}</div><div class="modal-body">${content}</div>`;
  if(!el.open)el.showModal();el.scrollTop=0
 }
-function closeModal(){if($('#modal').open)$('#modal').close()}
+function closeModal(){if(typeof GuidaSyncPilot!=='undefined'&&GuidaSyncPilot.applying())return;if($('#modal').open)$('#modal').close()}
 function nav(){
  let d=streak(),icons=['layers','book-open','languages','clipboard-check','chart-no-axes-column','route'];
  $('#head').innerHTML=`<div class="wrap header-inner"><button class="brand" data-act="nav:0" aria-label="Guida home"><img src="assets/guida.svg" width="40" height="40" alt="">Guida<span>Patente B</span></button>

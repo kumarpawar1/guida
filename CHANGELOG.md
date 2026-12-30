@@ -28,3 +28,9 @@ Added a shared course build, web offline cache and update prompt, independent ex
 ## 4.0.0 · Personal edition
 
 Bilingual 19-step application journey, document and payment checks, form support, training and cost logging, Milan directory and read-only agent tools. See docs/history for migration context. Historical paths and metrics apply to the earlier packages.
+
+## Unreleased — isolated cloud migration candidate
+- Prepare a static Cloudflare Pages preview without changing GitHub Pages production.
+- Fix service worker precaching of the root page on hosts that canonicalize index.html.
+- Add an invite-only Worker/D1 encrypted study relay with atomic conditional writes, fresh opaque ETags, bounded uploads and channel occupancy, and a shared optional browser transport. The Node/SQLite and offline editions remain independent.
+- Add an explicitly configured closed web pilot and bilingual cross-origin encrypted transfer guidance. Normal builds retain local-only operation. No Android network permissions or signing keys added.

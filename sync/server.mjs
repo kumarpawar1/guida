@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Optional encrypted study relay. No government, account, identity or document data.
 import { createServer } from 'node:http';
-import { createHash, timingSafeEqual } from 'node:crypto';
+import { createHash, timingSafeEqual, randomBytes } from 'node:crypto';
 import { DatabaseSync } from 'node:sqlite';
 import { mkdirSync, chmodSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
@@ -13,7 +13,7 @@ export function validEnvelope(raw,maxBytes){
  return raw&&Object.keys(raw).sort().join(',')==='ciphertext,format,iterations,iv,kdf,salt,version'&&raw.format==='guida-study-encrypted'&&raw.version===1&&raw.kdf==='PBKDF2-SHA256'&&raw.iterations===600000&&exactBase64(raw.salt,16,16)&&exactBase64(raw.iv,12,12)&&exactBase64(raw.ciphertext,16,maxBytes);
 }
 const sameToken=(hash,token)=>timingSafeEqual(Buffer.from(hash,'hex'),Buffer.from(digest(token),'hex'));
-const etag=(revision,payload)=>'"'+digest(revision+'\n'+payload)+'"';
+const etag=(revision,payload,generation)=>'"'+digest((generation?generation+'\n':'')+revision+'\n'+payload)+'"';
 const problem=(res,status,error)=>{res.writeHead(status,{'Content-Type':'application/json','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});res.end(JSON.stringify({error}));};
 function boundedInt(value,min,max,name){const n=Number(value);if(!Number.isSafeInteger(n)||n<min||n>max)throw Error('Invalid '+name);return n;}
 async function readBody(req,limit){
@@ -30,11 +30,14 @@ export function createRelay({file,origins=[],maxBytes=5*1024*1024,maxChannels=64
  let path=file;if(path!==':memory:'){path=resolve(file);mkdirSync(dirname(path),{recursive:true,mode:0o700});}
  const old=process.umask(0o077);let db;try{db=new DatabaseSync(path);if(path!==':memory:')chmodSync(path,0o600)}finally{process.umask(old)}
  db.exec('PRAGMA journal_mode=WAL; PRAGMA secure_delete=ON; PRAGMA busy_timeout=5000; CREATE TABLE IF NOT EXISTS channels(id TEXT PRIMARY KEY, token_hash TEXT NOT NULL, payload TEXT NOT NULL, revision INTEGER NOT NULL, updated INTEGER NOT NULL) STRICT;');
- const get=db.prepare('SELECT * FROM channels WHERE id=?');const count=db.prepare('SELECT count(*) AS n FROM channels');const insert=db.prepare('INSERT INTO channels VALUES (?, ?, ?, 1, ?)');const update=db.prepare('UPDATE channels SET payload=?,revision=revision+1,updated=? WHERE id=?');const del=db.prepare('DELETE FROM channels WHERE id=?');
+ // Existing relay databases retain valid ETags until replaced; new IDs receive
+ // a fresh generation so old validators cannot replay after delete/recreate.
+ if(!db.prepare('PRAGMA table_info(channels)').all().some(col=>col.name==='generation'))db.exec('ALTER TABLE channels ADD COLUMN generation TEXT');
+ const get=db.prepare('SELECT * FROM channels WHERE id=?');const count=db.prepare('SELECT count(*) AS n FROM channels');const insert=db.prepare('INSERT INTO channels(id,token_hash,payload,revision,updated,generation) VALUES (?, ?, ?, 1, ?, ?)');const update=db.prepare('UPDATE channels SET payload=?,revision=revision+1,updated=? WHERE id=?');const del=db.prepare('DELETE FROM channels WHERE id=?');
  // In-memory bounded IP limiter. A reverse proxy must add its own limits;
  // forwarded headers are never trusted by this relay.
  const windows=new Map();let nextPrune=0;function permit(ip){const now=Date.now();if(now>nextPrune){for(const [k,v] of windows)if(v.until<=now)windows.delete(k);nextPrune=now+60000}let v=windows.get(ip);if(!v||v.until<=now){if(windows.size>=4096&&!windows.has(ip))return false;v={until:now+60000,n:0};windows.set(ip,v)}return ++v.n<=rateLimit}
- function reply(res,row,body){res.writeHead(200,{'Content-Type':'application/json','ETag':etag(row.revision,row.payload),'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});res.end(body?row.payload:JSON.stringify({revision:row.revision}));}
+ function reply(res,row,body){res.writeHead(200,{'Content-Type':'application/json','ETag':etag(row.revision,row.payload,row.generation),'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});res.end(body?row.payload:JSON.stringify({revision:row.revision}));}
  const server=createServer(async(req,res)=>{
   const origin=req.headers.origin;if(origin){if(!allowed.has(origin))return problem(res,403,'Origin not allowed');res.setHeader('Access-Control-Allow-Origin',origin);res.setHeader('Vary','Origin');res.setHeader('Access-Control-Expose-Headers','ETag');}
   if(!permit(req.socket.remoteAddress||'unknown'))return problem(res,429,'Rate limit exceeded');
@@ -52,12 +55,12 @@ export function createRelay({file,origins=[],maxBytes=5*1024*1024,maxChannels=64
     const payload=await readBody(req,maxBytes);
     // Recheck identity and CAS in the transaction, after the asynchronous upload.
     db.exec('BEGIN IMMEDIATE');let row,fail;
-    try{row=get.get(id);if(row&&!sameToken(row.token_hash,token))fail=[404,'Not found'];else if(create){if(row)fail=[412,'Revision conflict'];else if(count.get().n>=maxChannels)fail=[507,'Relay capacity reached'];else insert.run(id,digest(token),payload,Date.now())}else if(!row)fail=[404,'Not found'];else if(ifMatch!==etag(row.revision,row.payload))fail=[412,'Revision conflict'];else update.run(payload,Date.now(),id);db.exec('COMMIT')}catch(e){db.exec('ROLLBACK');throw e}
+    try{row=get.get(id);if(row&&!sameToken(row.token_hash,token))fail=[404,'Not found'];else if(create){if(row)fail=[412,'Revision conflict'];else if(count.get().n>=maxChannels)fail=[507,'Relay capacity reached'];else insert.run(id,digest(token),payload,Date.now(),randomBytes(32).toString('hex'))}else if(!row)fail=[404,'Not found'];else if(ifMatch!==etag(row.revision,row.payload,row.generation))fail=[412,'Revision conflict'];else update.run(payload,Date.now(),id);db.exec('COMMIT')}catch(e){db.exec('ROLLBACK');throw e}
     if(fail)return problem(res,...fail);return reply(res,get.get(id),false);
    }
    if(req.method==='DELETE'){
     const precondition=req.headers['if-match'];if(!ETAG.test(precondition||''))return problem(res,428,'An explicit revision precondition is required');db.exec('BEGIN IMMEDIATE');let fail;
-    try{const row=get.get(id);if(!row||!sameToken(row.token_hash,token))fail=[404,'Not found'];else if(precondition!==etag(row.revision,row.payload))fail=[412,'Revision conflict'];else del.run(id);db.exec('COMMIT')}catch(e){db.exec('ROLLBACK');throw e}
+    try{const row=get.get(id);if(!row||!sameToken(row.token_hash,token))fail=[404,'Not found'];else if(precondition!==etag(row.revision,row.payload,row.generation))fail=[412,'Revision conflict'];else del.run(id);db.exec('COMMIT')}catch(e){db.exec('ROLLBACK');throw e}
     if(fail)return problem(res,...fail);res.writeHead(204,{'Cache-Control':'no-store'});return res.end();
    }
    return problem(res,405,'Method not allowed');

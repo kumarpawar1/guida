@@ -13,6 +13,8 @@ function settings(){
  <h3 class="spaced">Progress & backups</h3><p class="muted">Study progress stays in this browser. Licence records are separate and excluded from this backup. Export a copy before switching devices or clearing browser data. Import a Guida backup or the question history from a PhysyApps .patente file.</p>
  <div class="buttons">${btn('export',icon('download',17)+'Export','outline')}<label class="outline file">${icon('upload',17)}Import<input type="file" id="import" accept=".json,.patente,application/json"></label></div>
  ${btn('coach:backup','Encrypted transfer / Backup cifrato','outline full')}
+ <p class="muted small">Moving between GitHub Pages and another Guida website? Export an encrypted backup here, then open Settings → Import on the other site. Both sites retain separate progress; no automatic migration. / Cambio sito Guida? Esporta un backup cifrato, poi importalo nelle impostazioni del nuovo sito. I progressi dei due siti restano separati.</p>
+ ${GuidaSyncPilot.enabled()?btn('pilot:open','Encrypted sync pilot / Sincronizzazione pilota','outline full'):''}
  ${window.OFFLINE?'':'<a class="list-btn" href="Guida.zip" download>Offline app & source '+icon('download',17)+'</a>'}
  ${btn('about','About Guida & sources'+icon('chevron-right',17),'list-btn')}`)
 }
@@ -73,10 +75,12 @@ function tick(){
  return false
 }
 function act(value,el){
+ if(GuidaSyncPilot.applying())return;
  const [action,arg]=value.split(':'),i=+arg,r=S.round,n=r.ids[r.i],e=S.exam,ex=e?.ids[e.i];
  if(tick())return;
  if(e&&!['examGo','examAnswer','flag','submit','finish','close','zoom','nav'].includes(action)){toast('Finish the timed exam first.');return}
  if(action==='journey'){Journey.handle(arg,el);return}
+ if(action==='pilot'){GuidaSyncPilot.action(arg);return}
  if(coachAction(action,arg))return;
  if(videoAction(action,arg))return;
  if(tutorAction(action,arg)||drillAction(action,arg,el))return;
@@ -178,6 +182,7 @@ document.addEventListener('change',ev=>{
  if(t.id==='import')importFile(t.files[0])
 });
 document.addEventListener('keydown',ev=>{
+ if(GuidaSyncPilot.applying()){ev.preventDefault();return;}
  if(currentCue||$('#lightbox').open)return;
  if(page===5&&!$('#modal').open&&ev.key==='Enter'&&ev.target.id==='j-query'&&!ev.isComposing){ev.preventDefault();Journey.handle('ask');return}
  if(page===5&&!$('#modal').open&&ev.key==='Escape'&&!ev.target.closest('input,textarea,select')){Journey.back();return}

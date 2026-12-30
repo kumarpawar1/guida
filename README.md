@@ -58,3 +58,6 @@ Users may supply a compatible personal archive for a local private build. See [i
 ## Licence
 
 The program is licensed under [AGPL-3.0-or-later](LICENSE). Eligible study material is CC BY-SA 4.0. [Third-party notices and limitations](NOTICE.md) apply. Keep all notices and provide complete corresponding source with distributed builds. The project is supplied without warranty.
+
+## Cloud migration (staging)
+See [Cloudflare deployment and operations](docs/CLOUDFLARE.md) and [optional closed encrypted relay](sync/worker/README.md). The canonical source and ordinary GitHub Pages fallback remain independent. Normal builds do not enable the cloud sync pilot. Export and import an encrypted study backup when moving website origins.

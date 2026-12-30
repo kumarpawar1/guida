@@ -57,3 +57,4 @@ mcp/notices/Official-source.json
 
 mcp/src/coach-core.js
 mcp/src/scenarios.js
+sync/worker/wrangler.local.jsonc

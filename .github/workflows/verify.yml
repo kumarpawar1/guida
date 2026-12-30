@@ -43,16 +43,22 @@ jobs:
         run: |
           python tests/safety.py --index
           python tests/watch.py
+          python scripts/quota-report.py /dev/null --self-test
           node tests/coach.cjs
           node tests/study-storage.cjs
           node tests/restore-exam.cjs
           node --test sync/tests.mjs
+          npm ci --prefix sync/worker --ignore-scripts --no-audit --no-fund
+          npm test --prefix sync/worker
+          npm audit --prefix sync/worker --audit-level=moderate
           python scripts/assemble.py
           bash scripts/build-web.sh
           python tests/check.py --public
       - name: Chromium end-to-end
         timeout-minutes: 5
-        run: python -u tests/browser.py
+        run: |
+          python -u tests/browser.py
+          python -u sync/worker/browser.py
       - name: WebKit end-to-end
         timeout-minutes: 5
         run: GUIDA_BROWSER=webkit python -u tests/browser.py
