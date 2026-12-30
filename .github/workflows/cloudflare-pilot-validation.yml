@@ -1,0 +1,29 @@
+name: Validate private synthetic Cloudflare Worker and D1 pilot
+on:
+  push:
+    branches: [infra/cloudflare-pilot-validation]
+    paths: ['sync/worker/live-pilot.mjs', '.github/workflows/cloudflare-pilot-validation.yml']
+permissions:
+  contents: read
+concurrency:
+  group: cloudflare-private-synthetic-validation
+  cancel-in-progress: false
+jobs:
+  synthetic:
+    if: github.repository == 'kumarpawar1/guida' && github.actor == github.repository_owner && github.ref == 'refs/heads/infra/cloudflare-pilot-validation'
+    environment: cloudflare-pilot-validation
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Validate opt-in private live pilot with synthetic channel only
+        env:
+          GUIDA_SYNTHETIC_LIVE_TEST: ${{ vars.GUIDA_SYNTHETIC_LIVE_TEST }}
+          GUIDA_PILOT_KEY: ${{ secrets.GUIDA_PILOT_KEY }}
+        run: node sync/worker/live-pilot.mjs
