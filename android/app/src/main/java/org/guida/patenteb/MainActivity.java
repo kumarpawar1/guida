@@ -49,6 +49,7 @@ public final class MainActivity extends Activity {
     private static final String ENTRY = "https://" + HOST + ASSETS + "index.html";
     private static final int EXPORT = 90, IMPORT = 91, FORM = 92, PACK = 93, RULES = 94, LIMIT = 15000000;
     private static final String DATA = "progress";
+    private static boolean studyStoreUncertain; // protected by MainActivity.class
     private final ExecutorService worker = Executors.newSingleThreadExecutor();
     private WebView web;
     private FrameLayout frame;
@@ -442,24 +443,36 @@ public final class MainActivity extends Activity {
             });
             return true;
         }
+        // Called only under MainActivity.class on the WebView bridge thread. apply()
+        // updates the in-memory map before disk, so force-stop can lose an acknowledged
+        // exam answer/navigation. A changed snapshot is acknowledged only after commit.
+        private boolean persistStudy(String value) {
+            String prior=prefs.getString(DATA, "");
+            boolean hadPrior=prefs.contains(DATA);
+            if(!studyStoreUncertain && hadPrior && value.equals(prior))return true;
+            if(prefs.edit().putString(DATA,value).commit()){
+                studyStoreUncertain=false;
+                return true;
+            }
+            // commit can change the memory copy even if the disk write fails. Restore
+            // the previous snapshot, report failure, and retry even unchanged data if
+            // rollback also failed. JS retains its live state and offers export.
+            SharedPreferences.Editor rollback=prefs.edit();
+            if(hadPrior)rollback.putString(DATA,prior);else rollback.remove(DATA);
+            studyStoreUncertain=!rollback.commit();
+            return false;
+        }
         @JavascriptInterface public String getProgress() { return prefs.getString(DATA, ""); }
         @JavascriptInterface public boolean saveProgress(String value) {
             if (value == null || value.length() > LIMIT) return false;
-            synchronized(MainActivity.class){
-                if (!value.equals(prefs.getString(DATA, ""))) prefs.edit().putString(DATA, value).apply();
-                return true;
-            }
+            synchronized(MainActivity.class){return persistStudy(value);}
         }
         @JavascriptInterface public boolean replaceProgressForSync(String expected,String value) {
             PilotBridge active=pilot;
             if(active==null||!active.isForeground()||expected==null||value==null||expected.length()>LIMIT||value.length()>LIMIT)return false;
             synchronized(MainActivity.class){
                 if(!active.isForeground()||!expected.equals(prefs.getString(DATA,"")))return false;
-                if(prefs.edit().putString(DATA,value).commit())return true;
-                // SharedPreferences can change its in-memory copy even on disk failure.
-                // Restore the previous snapshot, surface failure, and retain in-memory UI state.
-                prefs.edit().putString(DATA,expected).commit();
-                return false;
+                return persistStudy(value);
             }
         }
         @JavascriptInterface public void ready() {

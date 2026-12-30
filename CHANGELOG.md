@@ -37,3 +37,5 @@ Bilingual 19-step application journey, document and payment checks, form support
 - Extend the closed pilot with a portable chunked-v2 protocol for encrypted envelopes up to 5 MiB. Atomic staged commits, upload fencing leases, expiry cleanup, explicit capacity rejection and pinned revisions prevent partial replacement or lost updates; v1 remains compatible with the independent relay.
 - Add an isolated, opt-in Android synthetic test variant with separate package ID, a narrowly scoped native HTTPS transport and guarded local restore. Standard Android builds still have no Internet permission; signing and public releases are unchanged.
 - Add measured backup-size and quota/capacity models, independent regression tests and operational runbooks. Hosted near-limit qualification and owner approval remain mandatory before real-user activation.
+
+- Fix Android study-save durability: acknowledged changed snapshots are committed before returning; a synthetic timed mock asserts the on-disk snapshot and immediate process restart.
