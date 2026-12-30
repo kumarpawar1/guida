@@ -37,7 +37,7 @@ async function start(t,bindings={},d1Persist,initialize=true){
 const syntheticEnvelope=n=>JSON.stringify({format:'guida-study-encrypted',version:1,kdf:'PBKDF2-SHA256',iterations:600000,salt:Buffer.alloc(16).toString('base64'),iv:Buffer.alloc(12).toString('base64'),ciphertext:Buffer.alloc(n).toString('base64')});
 const createHeaders={'Content-Type':'application/json','If-None-Match':'*'};
 const updateHeaders=tag=>({'Content-Type':'application/json','If-Match':tag});
-const tagOf=r=>{const tag=r.headers.get('etag');assert.match(tag??'',/^"[a-f0-9]{64}"$/);assert.match(r.headers.get('cache-control')||'',/no-store/);return tag;};
+const tagOf=r=>{const tag=r.headers.get('etag');assert.match(tag??'',/^"[a-f0-9]{64}"$/);assert.match(r.headers.get('cache-control')||'',/(?:^|,\s*)no-store(?:,|$)/);assert.match(r.headers.get('cache-control')||'',/(?:^|,\s*)no-transform(?:,|$)/);return tag;};
 const occupancy=async db=>(await db.prepare('SELECT channels FROM occupancy WHERE id=1').first()).channels;
 
 test('closed pilot fails shut, preserves static-route isolation and does not require D1 for liveness',async t=>{
@@ -180,6 +180,11 @@ test('client honors quota pause, serializes operations and rejects oversized and
  let opened=false;
  const oversize=makeSyncClient({endpoint:ENDPOINT,...pairing,...coach,pilotKey,maxBytes:1024,fetcher:async()=>new Response(stream,{headers:{ETag:tag}}),open:async()=>{opened=true}});
  await assert.rejects(oversize.pull(passphrase),e=>e.status===413);assert.equal(opened,false);
+ for(const invalid of [undefined,'W/'+tag,'invalid']){
+  const headers=invalid===undefined?{}:{ETag:invalid};
+  const badRevision=makeSyncClient({endpoint:ENDPOINT,...pairing,...coach,pilotKey,fetcher:async()=>new Response('{}',{headers}),open:async()=>{opened=true}});
+  await assert.rejects(badRevision.pull(passphrase),/reviewed revision/);assert.equal(opened,false);
+ }
  const denied=makeSyncClient({endpoint:ENDPOINT,...pairing,...coach,pilotKey,maxBytes:1024,fetcher:async()=>{throw Error('must not fetch')},seal:async()=>('x'.repeat(1025))});
  await assert.rejects(denied.push(minimal,passphrase),e=>e.status===413);
  for(const endpoint of ['http://example.test','https://user:pass@example.test','https://example.test/?x=1','https://example.test/#x'])assert.throws(()=>makeSyncClient({endpoint,...pairing,...coach,pilotKey}));
@@ -195,4 +200,16 @@ test('D1 generation survives exact ciphertext replay with new ETag after deletio
  assert.equal((await req(p,'PUT',updateHeaders(old),payload)).status,412);
  assert.equal((await req(p,'DELETE',{'If-Match':old})).status,412);
  assert.equal(tagOf(await req(p)),fresh);
+});
+
+test('pilot diagnostics classify intermediary transformations without leaking header or body values',async()=>{
+ const {describeResponse}=await import('./pilot-diagnostics.mjs');
+ const tag='"'+'c'.repeat(64)+'"', sensitive='synthetic-secret-never-log';
+ for(const [value,expected] of [[tag,'strong'],['W/'+tag,'weak'],[sensitive,'other'],[null,'missing']]){
+  const headers={'content-encoding':sensitive,'content-type':'application/json','cache-control':'no-store, no-transform','x-secret':sensitive,'retry-after':sensitive};
+  if(value!==null)headers.etag=value;
+  const report=describeResponse(1,'GET',new Response(sensitive,{status:200,headers}));
+  assert.deepEqual(report,{request:1,method:'GET',status:200,etag:expected,encoding:'other',json:true,noTransform:true,retryAfter:true});
+  assert(!JSON.stringify(report).includes(sensitive));assert(!JSON.stringify(report).includes(tag));
+ }
 });

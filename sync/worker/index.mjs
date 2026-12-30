@@ -55,7 +55,7 @@ function corsOrigins(raw){
  return new Set(String(raw||'').split(',').filter(Boolean).filter(s=>{try{const u=new URL(s);return u.protocol==='https:'&&u.origin===s;}catch{return false;}}));
 }
 export default {async fetch(req,env){
- const headers=new Headers({'Cache-Control':'no-store','Content-Type':'application/json','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','Link':'<https://github.com/kumarpawar1/guida>; rel="source"'});
+ const headers=new Headers({'Cache-Control':'no-store, no-transform','Content-Type':'application/json','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','Link':'<https://github.com/kumarpawar1/guida>; rel="source"'});
  const reply=(status,data,extra={})=>{const h=new Headers(headers);for(const [k,v] of Object.entries(extra))h.set(k,v);
   return new Response(data===null?null:typeof data==='string'?data:JSON.stringify(data),{status,headers:h});};
  const problem=(status,error,extra)=>reply(status,{error},extra);
