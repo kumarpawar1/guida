@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-or-later. Invite-only encrypted study transfer. */
 'use strict';
 const GuidaSyncPilot=(()=>{
- const limit=768*1024;
+ const chunked=GuidaSyncConfig.protocol==='chunked-v2', limit=chunked?5*1024*1024:768*1024, limitLabel=chunked?'5 MiB':'768 KiB';
  let session=null,remote=null,tag=null,busy=false,applying=false;
  const enabled=()=>!!GuidaSyncConfig.endpoint&&!window.OFFLINE&&window.isSecureContext;
  const status=msg=>{const el=$('#pilot-status');if(el)el.textContent=msg;};
@@ -12,7 +12,7 @@ const GuidaSyncPilot=(()=>{
   if(session){connected();return;}
   modal('Encrypted sync pilot / Sincronizzazione pilota',
    '<p>Optional, invitation-only. Study stays offline; only encrypted learning backups are sent. Cloudflare sees connection metadata, sizes and times, not decrypted study data. No licence records or documents. / Facoltativo, solo su invito. Vengono inviati solo backup cifrati dello studio, non la pratica patente. Il servizio vede i metadati.</p>'+
-   '<p class="muted small">Keep your encrypted local backup, access key and a strong passphrase separately. Cloud limit: 768 KiB per encrypted backup; larger backups stay local. / Conserva un backup locale cifrato, la chiave e una passphrase robusta separatamente. Limite cloud: 768 KiB.</p>'+
+   '<p class="muted small">Keep your encrypted local backup, access key and a strong passphrase separately. Cloud limit: '+limitLabel+' per encrypted backup; larger backups stay local. / Conserva un backup locale cifrato, la chiave e una passphrase robusta separatamente. Limite cloud: '+limitLabel+'.</p>'+
    '<p class="muted small">Endpoint: '+esc(GuidaSyncConfig.endpoint)+'</p>'+
    '<label><input id="pilot-consent" type="checkbox"> I opt in to this limited pilot / Acconsento alla prova</label>'+
    '<label for="pilot-channel">Channel / Canale</label><input id="pilot-channel" autocomplete="off" maxlength="32" spellcheck="false">'+
@@ -43,7 +43,8 @@ const GuidaSyncPilot=(()=>{
  }
  function explain(error){
   if(error instanceof GuidaSyncTransport.SyncConflict)return 'Conflict. Download and review before replacing; local progress unchanged. / Conflitto. Scarica e verifica prima di sostituire.';
-  if(error.status===413)return 'Backup exceeds 768 KiB. No data removed. Use encrypted local export or self-hosted relay. / Backup oltre 768 KiB; nessun dato perso. Usa il backup locale o il relay indipendente.';
+  if(error.status===413)return 'Backup exceeds '+limitLabel+'. No data removed. Use encrypted local export or self-hosted relay. / Backup oltre '+limitLabel+'; nessun dato perso. Usa il backup locale o il relay indipendente.';
+  if(error.status===507)return 'Relay capacity reached; use local encrypted export. / Capacità cloud esaurita; usa il backup locale cifrato.';
   if(error.status===429||error.status===503)return 'Cloud paused. Try later; local study is unchanged. / Cloud sospeso. Riprova più tardi; studio locale invariato.';
   if(error.status===0)return 'Network unavailable or operation outcome uncertain. Review the cloud revision before retrying. / Rete non disponibile o esito incerto. Verifica prima di riprovare.';
   return 'Could not complete synchronization. Check pairing, invitation, passphrase and connection; no local changes applied. / Controlla coppia, invito, passphrase e connessione; nessuna modifica locale.';
@@ -124,7 +125,7 @@ const GuidaSyncPilot=(()=>{
    try{
     if(!$('#pilot-consent')?.checked)throw Error('Consent required');
     const channel=$('#pilot-channel').value.trim(),accessKey=$('#pilot-key').value.trim(),pilotKey=$('#pilot-invite').value.trim();
-    const client=GuidaSyncTransport.makeSyncClient({endpoint:GuidaSyncConfig.endpoint,channel,accessKey,pilotKey,maxBytes:limit,...GuidaCoach});
+    const client=GuidaSyncTransport.makeSyncClient({endpoint:GuidaSyncConfig.endpoint,channel,accessKey,pilotKey,maxBytes:limit,protocol:chunked?'chunked-v2':'v1',...GuidaCoach});
     $('#pilot-key').value='';$('#pilot-invite').value='';
     session={channel,client};connected();
    }catch{status('Check consent, channel and keys. / Controlla consenso, canale e chiavi.');}

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Private encrypted pilot; never bind this Worker to ordinary PWA asset routes.
+import {chunked,route as chunkRoute,CHANNELS as CHUNK_CHANNELS} from './chunked.mjs';
 const MAX_BYTES = 768 * 1024, HARD_CHANNELS = 500;
 const ID = /^[a-f0-9]{32}$/, TOKEN = /^[a-f0-9]{64}$/, ETAG = /^"[a-f0-9]{64}"$/;
 const encoder = new TextEncoder();
@@ -66,12 +67,14 @@ export default {async fetch(req,env){
  const url=new URL(req.url);
  if(url.search||url.hash)return problem(404,'Not found');
  if(url.pathname==='/health'&&req.method==='GET')return reply(200,{status:'ok'});
- const match=/^\/v1\/channels\/([a-f0-9]{32})$/.exec(url.pathname);
+ const v2=chunkRoute.exec(url.pathname);
+ const match=v2||/^\/v1\/channels\/([a-f0-9]{32})$/.exec(url.pathname);
  if(!match||!ID.test(match[1]))return problem(404,'Not found');
  if(!['pilot','read-only'].includes(env.SYNC_MODE)||!TOKEN.test(env.PILOT_KEY||'')||!env.DB)return problem(503,'Cloud pilot disabled',{'Retry-After':'3600'});
+ if(v2&&env.SYNC_CHUNKED!=='enabled')return problem(503,'Chunked pilot disabled',{'Retry-After':'3600'});
  if(req.method==='OPTIONS'){
   if(!origin)return problem(400,'Origin required');
-  return reply(204,null,{'Access-Control-Allow-Methods':'GET,PUT,DELETE,OPTIONS','Access-Control-Allow-Headers':'Authorization,Content-Type,If-Match,If-None-Match,X-Guida-Pilot-Key','Access-Control-Max-Age':'600'});
+  return reply(204,null,{'Access-Control-Allow-Methods':'GET,PUT,DELETE,OPTIONS','Access-Control-Allow-Headers':'Authorization,Content-Type,If-Match,If-None-Match,X-Guida-Pilot-Key,X-Guida-Upload-Lease','Access-Control-Max-Age':'600'});
  }
  // Deny unauthenticated callers before D1/body work; even GET is invite-only.
  const pilot=req.headers.get('X-Guida-Pilot-Key')||'';
@@ -83,15 +86,17 @@ export default {async fetch(req,env){
  if(!permit('ip:'+ip)||!permit('channel:'+id))return problem(429,'Rate limit exceeded',{'Retry-After':'60'});
  if(!['GET','PUT','DELETE'].includes(req.method))return problem(405,'Method not allowed');
  const db=env.DB;
- const cap=Number(env.MAX_CHANNELS||HARD_CHANNELS);
- if(!Number.isSafeInteger(cap)||cap<1||cap>HARD_CHANNELS)return problem(503,'Invalid pilot capacity');
+ const configuredCap=Number(env.MAX_CHANNELS||HARD_CHANNELS);
+ const cap=env.SYNC_CHUNKED==='enabled'?Math.min(configuredCap,CHUNK_CHANNELS):configuredCap;
+ if(!Number.isSafeInteger(configuredCap)||configuredCap<1||configuredCap>HARD_CHANNELS)return problem(503,'Invalid pilot capacity');
  try{
   const tokenHash=await hash(token);
+  if(v2)return await chunked({req,env,match,db,tokenHash,cap,reply,problem,newTag});
   const get=()=>db.prepare('SELECT revision,etag FROM channels WHERE id=? AND token_hash=?').bind(id,tokenHash).first();
   const conflict=async()=>await get()?problem(412,'Revision conflict'):problem(404,'Not found');
   if(req.method==='GET'){
    const row=await db.prepare('SELECT payload,etag FROM channels WHERE id=? AND token_hash=?').bind(id,tokenHash).first();
-   return row?reply(200,row.payload,{'ETag':row.etag}):problem(404,'Not found');
+   return row?(row.payload?reply(200,row.payload,{'ETag':row.etag}):problem(409,'Use the chunked sync client')):problem(404,'Not found');
   }
   const ifMatch=req.headers.get('If-Match'), ifNone=req.headers.get('If-None-Match');
   if(req.method==='DELETE'){
@@ -116,7 +121,7 @@ export default {async fetch(req,env){
     return problem(507,'Relay capacity reached');
    }
   }else{
-   r=await db.prepare('UPDATE channels SET payload=?,revision=revision+1,etag=?,updated=? WHERE id=? AND token_hash=? AND etag=? RETURNING revision,etag').bind(payload,tag,Date.now(),id,tokenHash,ifMatch).first();
+   r=await db.prepare('UPDATE channels SET payload=?,revision=revision+1,etag=?,updated=? WHERE id=? AND token_hash=? AND etag=? AND payload<>\'\' RETURNING revision,etag').bind(payload,tag,Date.now(),id,tokenHash,ifMatch).first();
    if(!r)return await conflict();
   }
   return reply(200,{revision:r.revision},{'ETag':r.etag});

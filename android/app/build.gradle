@@ -1,5 +1,13 @@
 plugins { id 'com.android.application' }
 
+// No pilot build type, endpoint or INTERNET permission in the normal builds.
+// The endpoint is a reviewed compile-time pin, never typed or discovered at runtime.
+def pilotEndpoint = providers.gradleProperty('guidaSyncEndpoint').orNull
+if (pilotEndpoint != null &&
+    !(pilotEndpoint ==~ /https:\/\/[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.workers\.dev/))
+    throw new GradleException('Supply an exact approved HTTPS workers.dev origin (no paths, parameters or keys)')
+
+
 android {
     namespace 'org.guida.patenteb'
     compileSdk 36
@@ -15,7 +23,17 @@ android {
         sourceCompatibility JavaVersion.VERSION_1_8
         targetCompatibility JavaVersion.VERSION_1_8
     }
-    buildTypes { release { minifyEnabled false } }
+    buildTypes {
+        release { minifyEnabled false }
+        if (pilotEndpoint != null) {
+            pilot {
+                initWith debug
+                applicationIdSuffix '.pilot'
+                matchingFallbacks = ['debug']
+                resValue 'string', 'guida_sync_pilot_endpoint', pilotEndpoint
+            }
+        }
+    }
 }
 
 
@@ -27,3 +45,12 @@ tasks.register('verifyGuidaResources') {
     }
 }
 tasks.named('preBuild').configure { dependsOn 'verifyGuidaResources' }
+
+// Never permit the restricted personal course pack in the test-network variant.
+tasks.matching { it.name == 'prePilotBuild' }.configureEach {
+    dependsOn 'verifyGuidaResources'
+    doFirst {
+        def edition = new groovy.json.JsonSlurper().parse(file('src/main/assets/data/edition.json')).edition
+        if (edition != 'community') throw new GradleException('Pilot requires the community edition')
+    }
+}

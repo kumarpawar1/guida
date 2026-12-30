@@ -23,7 +23,7 @@ const migration=readFileSync(new URL('./migrations/0001_channels.sql',import.met
 // as one prepared statement and run the actual migration atomically via batch.
 const migrationStatements=migration.replace(/^--[^\n]*$/gm,'').trim().split(/\n(?=CREATE |INSERT )/);
 const scriptPath=fileURLToPath(new URL('./index.mjs',import.meta.url));
-function options(bindings={},d1Persist){return convertV4MiniflareOptions({modules:true,scriptPath,compatibilityDate:'2026-12-17',d1Databases:{DB:'guida-test'},...(d1Persist?{resourcePersistencePath:d1Persist}:{}),bindings:{PILOT_KEY:pilotKey,ALLOWED_ORIGINS:ORIGIN,SYNC_MODE:'pilot',...bindings}})}
+function options(bindings={},d1Persist){return convertV4MiniflareOptions({modules:[{type:"ESModule",path:scriptPath},{type:"ESModule",path:fileURLToPath(new URL("./chunked.mjs",import.meta.url))}],modulesRoot:fileURLToPath(new URL("./",import.meta.url)),compatibilityDate:'2026-12-17',d1Databases:{DB:'guida-test'},...(d1Persist?{resourcePersistencePath:d1Persist}:{}),bindings:{PILOT_KEY:pilotKey,ALLOWED_ORIGINS:ORIGIN,SYNC_MODE:'pilot',...bindings}})}
 async function start(t,bindings={},d1Persist,initialize=true){
  const mf=new Miniflare(options(bindings,d1Persist));t.after(()=>mf.dispose());
  const db=await mf.getD1Database('DB');

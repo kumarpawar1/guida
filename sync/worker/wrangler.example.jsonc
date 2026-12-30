@@ -9,8 +9,9 @@
  "observability": {"enabled": false},
  "vars": {
    "SYNC_MODE": "closed",
+   "SYNC_CHUNKED": "disabled",
    "ALLOWED_ORIGINS": "",
-   "MAX_CHANNELS": "500"
+   "MAX_CHANNELS": "30"
  },
  "d1_databases": [{
    "binding": "DB",

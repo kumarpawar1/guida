@@ -55,7 +55,8 @@ public final class MainActivity extends Activity {
     private VideoLinks links;
     private SharedPreferences prefs;
     private TextToSpeech speaker;
-    private boolean voiceReady, loaded, pickerOpen;
+    private boolean voiceReady, loaded, pickerOpen, journeyPrivate, pilotPrivate;
+    private volatile PilotBridge pilot;
     private String nextShortcut = "", pendingExport, requestedSpeech;
     private float requestedSpeed;
     private volatile String pendingImport;
@@ -98,6 +99,22 @@ public final class MainActivity extends Activity {
         settings.setDefaultTextEncodingName("UTF-8");
         web.setWebViewClient(new LocalContent());
         web.addJavascriptInterface(new StudyBridge(), "GuidaAndroid");
+        // A separate debug-only variant supplies this resource and permission. The
+        // normal/manual APK has neither and never registers the native network bridge.
+        int endpointId=getResources().getIdentifier("guida_sync_pilot_endpoint","string",getPackageName());
+        if (endpointId!=0 && (getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE)!=0 &&
+            checkSelfPermission(android.Manifest.permission.INTERNET)==android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            String origin=getString(endpointId);
+            if(PilotPolicy.endpoint(origin)){
+                WebView.setWebContentsDebuggingEnabled(false);
+                pilot=new PilotBridge(origin,(id,payload)->runOnUiThread(()->{
+                    if(!isDestroyed())js("window.guidaPilotReply("+id+","+
+                            (payload==null?"null":"'" +payload+"'")+")");
+                }));
+                web.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS);
+                web.addJavascriptInterface(pilot,"GuidaNativeSync");
+            }
+        }
         if (state == null) nextShortcut = shortcut(getIntent());
         web.loadUrl(ENTRY);
     }
@@ -160,12 +177,18 @@ public final class MainActivity extends Activity {
     }
     @Override protected void onResume() {
         super.onResume();
+        if(pilot!=null)pilot.resume();
         if (web != null) web.onResume();
         js("guidaResume()");
     }
     @Override protected void onPause() {
         requestedSpeech = null;
         if (speaker != null) speaker.stop();
+        if (pilot != null) {
+            // Cancel in-flight transport: a mutation may already have reached the relay.
+            pilot.pause();
+            js("GuidaAndroidSync.pause()");
+        }
         if (web != null) web.onPause();
         super.onPause();
     }
@@ -173,8 +196,10 @@ public final class MainActivity extends Activity {
         loaded = false;
         if (speaker != null) { speaker.stop(); speaker.shutdown(); speaker = null; }
         worker.shutdown();
+        if(pilot!=null){pilot.close();pilot=null;}
         if (web != null) {
             web.removeJavascriptInterface("GuidaAndroid");
+            web.removeJavascriptInterface("GuidaNativeSync");
             frame.removeView(web);
             web.destroy(); web = null;
         }
@@ -206,7 +231,10 @@ public final class MainActivity extends Activity {
     private final class LocalContent extends WebViewClient {
         @Override public boolean onRenderProcessGone(WebView view,android.webkit.RenderProcessGoneDetail detail) {
             if(view!=web)return true;
-            loaded=false;frame.removeView(view);web=null;view.destroy();
+            loaded=false;
+            if(pilot!=null){pilot.close();pilot=null;}
+            pilotPrivate=false;updatePrivateFlags();
+            frame.removeView(view);web=null;view.destroy();
             if(isFinishing()||isDestroyed()) return true;
             android.widget.LinearLayout panel=new android.widget.LinearLayout(MainActivity.this);
             panel.setOrientation(android.widget.LinearLayout.VERTICAL);
@@ -361,6 +389,11 @@ public final class MainActivity extends Activity {
         requestedSpeech = null;
     }
 
+    private void updatePrivateFlags(){
+        if(journeyPrivate||pilotPrivate)getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
+        else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_SECURE);
+    }
+
     /** No arbitrary paths, URLs or JavaScript are accepted by this bridge. */
     public final class StudyBridge {
         private final JourneyStore vault=new JourneyStore(MainActivity.this);
@@ -375,9 +408,11 @@ public final class MainActivity extends Activity {
         }
         @JavascriptInterface public void privateScreen(boolean secure) {
             runOnUiThread(() -> {
-                if(secure) getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
-                else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_SECURE);
+                journeyPrivate=secure;updatePrivateFlags();
             });
+        }
+        @JavascriptInterface public void pilotScreen(boolean secure) {
+            if(pilot!=null)runOnUiThread(()->{pilotPrivate=secure;updatePrivateFlags();});
         }
         @JavascriptInterface public void remind(long when) {
             if(when<0 || when>7258118400000L)return;
@@ -410,8 +445,22 @@ public final class MainActivity extends Activity {
         @JavascriptInterface public String getProgress() { return prefs.getString(DATA, ""); }
         @JavascriptInterface public boolean saveProgress(String value) {
             if (value == null || value.length() > LIMIT) return false;
-            if (!value.equals(prefs.getString(DATA, ""))) prefs.edit().putString(DATA, value).apply();
-            return true;
+            synchronized(MainActivity.class){
+                if (!value.equals(prefs.getString(DATA, ""))) prefs.edit().putString(DATA, value).apply();
+                return true;
+            }
+        }
+        @JavascriptInterface public boolean replaceProgressForSync(String expected,String value) {
+            PilotBridge active=pilot;
+            if(active==null||!active.isForeground()||expected==null||value==null||expected.length()>LIMIT||value.length()>LIMIT)return false;
+            synchronized(MainActivity.class){
+                if(!active.isForeground()||!expected.equals(prefs.getString(DATA,"")))return false;
+                if(prefs.edit().putString(DATA,value).commit())return true;
+                // SharedPreferences can change its in-memory copy even on disk failure.
+                // Restore the previous snapshot, surface failure, and retain in-memory UI state.
+                prefs.edit().putString(DATA,expected).commit();
+                return false;
+            }
         }
         @JavascriptInterface public void ready() {
             runOnUiThread(() -> { if (!isDestroyed()) { loaded = true; openShortcut(); } });
