@@ -272,7 +272,7 @@ with tempfile.TemporaryDirectory() as tmp,sync_playwright() as pw:
  try:
   assert ctx.request.get(origin+'index.html',max_redirects=0).status==308
   p=ctx.new_page();p.goto(origin);p.wait_for_selector('[data-act="answer:1"]')
-  p.wait_for_function('!!navigator.serviceWorker.controller',timeout=45000)
+  p.wait_for_function('() => navigator.serviceWorker.controller !== null',timeout=45000)
   assert p.evaluate("caches.match(new URL('index.html',location.href)).then(r=>!!r)")
   p.locator('[data-act="answer:1"]').first.click();p.wait_for_selector('#feedback')
   p.evaluate('studyStore.flush()')
