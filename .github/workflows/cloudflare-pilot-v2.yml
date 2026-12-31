@@ -1,0 +1,34 @@
+name: One-channel encrypted v2 synthetic pilot
+# Dedicated, reviewed validation branch only. Never runs for pull requests,
+# ordinary branch pushes, forks, or arbitrary refs. The owner must review the
+# exact run SHA and approve the cloudflare-pilot-validation environment.
+on:
+  push:
+    branches: [infra/cloudflare-pilot-v2-validation]
+permissions:
+  contents: read
+concurrency:
+  group: cloudflare-pilot-validation
+  cancel-in-progress: false
+jobs:
+  synthetic:
+    if: github.repository == 'kumarpawar1/guida' && github.actor == github.repository_owner && github.ref == 'refs/heads/infra/cloudflare-pilot-v2-validation'
+    environment: cloudflare-pilot-validation
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Review current commit and verify protected configuration
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          node --check sync/worker/live-v2.mjs
+      - name: Bounded synthetic validation (never user data)
+        env:
+          PILOT_KEY: ${{ secrets.PILOT_KEY }}
+        run: node sync/worker/live-v2.mjs

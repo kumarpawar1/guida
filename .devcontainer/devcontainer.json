@@ -1,15 +1,7 @@
 {
-  "name": "Guida • Android + web + MCP",
-  "build": {
-    "dockerfile": "Dockerfile",
-    "context": ".."
-  },
-  "remoteUser": "vscode",
-  "features": {
-    "ghcr.io/devcontainers/features/node:1": {
-      "version": "24"
-    }
-  },
+  "name": "Guida • web + MCP + optional Android tools",
+  "image": "mcr.microsoft.com/devcontainers/universal:noble",
+  "remoteUser": "codespace",
   "forwardPorts": [
     4173
   ],

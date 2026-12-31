@@ -13,7 +13,7 @@ if [[ ! -x "$dest/gradle-8.13/bin/gradle" ]]; then
  unzip -qo gradle.zip -d "$dest"
 fi
 export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
-if ! command -v sdkmanager >/dev/null 2>&1; then
+if ! command -v sdkmanager >/dev/null 2>&1 || [[ "${GUIDA_REQUIRE_LOCAL_SDK:-0}" == 1 && ! -x "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" ]]; then
  mkdir -p "$ANDROID_HOME/cmdline-tools"
  curl -fsSL --retry 3 https://dl.google.com/android/repository/commandlinetools-linux-17093898_latest.zip -o cli.zip
  echo '004febf4fc1c08a429c3a8bb9811ce5b48c69652  cli.zip' | sha1sum -c -
