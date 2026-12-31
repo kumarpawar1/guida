@@ -12,7 +12,8 @@ function settings(){
  <p class="muted small">Enhanced figures include study redraws. Tap to zoom or compare with the original. Timed exams always use the originals on white.</p>
  <h3 class="spaced">Progress & backups</h3><p class="muted">Your progress stays on this device. To move it from the web app, choose Export there and import the JSON file here. You can also import question history from a PhysyApps .patente file.</p>
  <div class="buttons">${btn('export',icon('download',17)+'Export','outline')}${btn('importBackup',icon('upload',17)+'Import','outline')}</div>
- ${btn('coach:backup','Encrypted transfer / Backup cifrato','outline full')}<p class="muted small">Guida for Android · Version 5.0.1<br>For pronunciation, install an offline Italian voice in Android’s text-to-speech settings.</p>
+ ${btn('coach:backup','Encrypted transfer / Backup cifrato','outline full')}
+ ${GuidaSyncPilot.enabled()?btn('pilot:open','Encrypted study sync pilot / Sincronizzazione pilota','outline full'):''}<p class="muted small">Guida for Android · Version 5.0.1<br>For pronunciation, install an offline Italian voice in Android’s text-to-speech settings.</p>
  ${btn('about','About Guida & sources'+icon('chevron-right',17),'list-btn')}`)
 }
 function about(){
@@ -61,6 +62,7 @@ function act(value,el){
  if(tick())return;
  if(e&&!['examGo','examAnswer','flag','submit','finish','close','zoom','nav'].includes(action)){toast('Finish the timed exam first.');return}
  if(action==='journey'){Journey.handle(arg,el);return}
+ if(action==='pilot'){GuidaSyncPilot.action(arg);return}
  if(coachAction(action,arg))return;
  if(videoAction(action,arg))return;
  if(tutorAction(action,arg)||drillAction(action,arg,el))return;

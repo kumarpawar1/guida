@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later; explicit test variant only. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
+    <uses-permission android:name="android.permission.INTERNET" />
+    <application>
+        <activity android:name="org.guida.patenteb.MainActivity">
+            <meta-data android:name="android.app.shortcuts" tools:node="remove" />
+        </activity>
+    </application>
+</manifest>

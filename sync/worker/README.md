@@ -26,3 +26,40 @@ Cloudflare D1 deployment and Workers settings must be inspected live. Provider l
 
 ## Database recovery
 Schema 0001 uses a separate pilot DB. Before later migrations, use authorized D1 encrypted-record export to private storage, integrity-check, and test restore in isolated local D1. No destructive changes to a live DB without approval. Ordinary rollback uses a previous compatible Worker version; do not roll back schema destructively. Cloudflare Time Travel can retain deleted records for its retention period; a delete removes only the live row, not every provider backup. Local encrypted exports remain independent and usable without the relay.
+
+## V2 live synthetic rehearsal (separate authorization)
+`npm test --prefix sync/worker` includes the local Miniflare rehearsal of
+`live-v2.mjs`: a genuine near-5 MiB AES-GCM round trip, 20-chunk manifest,
+authentication and stale-revision failures, rejection of oversized backups
+before networking, incomplete upload and fencing checks, and cleanup, including
+injected lost responses. A single disposable channel and hard 70-request cap
+reserve a cleanup budget. No actual provider requests occur in these tests.
+
+The live probe has a pinned pilot Worker origin, no URL or user-file input,
+and reads only the protected `PILOT_KEY` environment secret. Its diagnostics
+are value-free; it emits no pairing, lease, passphrase, ETag, raw exception, or
+payload. Do not execute it until the dedicated database is verified empty,
+v2 deployment and Free quotas are reviewed, and the owner separately approves
+one temporary synthetic-only key and pilot window. The optional GitHub workflow
+runs only on an owner push to `infra/cloudflare-pilot-v2-validation` in the
+canonical repository; the existing protected `cloudflare-pilot-validation`
+environment must restrict the branch and require an owner/reviewer approval of
+the exact commit. No secrets in command arguments, code, issue reports or PRs.
+
+For diagnosis of a failed synthetic reservation only, the reviewed Worker may
+set `SYNC_DIAGNOSTICS=enabled` temporarily while the one-channel pilot is open.
+The response can then contain a fixed phase/fault category only when the
+authenticated non-browser operator explicitly requests it; raw exceptions,
+SQL and identifiers are never sent. This flag is disabled by default, must
+be disabled again after the test, and is not an entitlement for real learners.
+The probe also classifies a small, allowlisted set of 503 error bodies without
+recording the body. The atomic transaction and generic error remain unchanged.
+
+The probe attempts cleanup using known stage leases and a reviewed current
+revision, then checks API absence. An ambiguous reservation response can leave
+an expiring pending stage even when GET returns 404; this is reported as an
+uncertain cleanup, never success. After any run (including timeout/cancellation),
+independently inspect the dedicated D1 tables and counters, delete only approved
+synthetic records as needed, close the pilot, remove temporary keys from both
+providers, and verify closure. Local rehearsal does not prove live Worker CPU
+or provider storage measurements.

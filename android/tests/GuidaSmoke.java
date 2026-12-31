@@ -7,9 +7,14 @@ import android.app.Instrumentation;
 import android.content.Intent;
 import android.os.Bundle;
 import android.util.Log;
+import android.util.Xml;
 import android.view.View;
 import android.view.ViewGroup;
 import android.webkit.WebView;
+import java.io.File;
+import java.io.FileInputStream;
+import org.json.JSONObject;
+import org.xmlpull.v1.XmlPullParser;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.ArrayBlockingQueue;
 
@@ -49,6 +54,26 @@ public final class GuidaSmoke extends Instrumentation {
     private void tap(String key) throws Exception {
         if (!"true".equals(eval("(()=>{let b=document.querySelector('[data-act=\""+key+"\"]');if(!b)return false;b.click();return true})()")))
             throw new Exception("Missing button " + key);
+    }
+    // Only the fresh synthetic emulator's own file: bypass the in-memory prefs cache.
+    private void checkDurableExam() throws Exception {
+        File file = new File(getTargetContext().getApplicationInfo().dataDir, "shared_prefs/Guida.xml");
+        XmlPullParser parser = Xml.newPullParser();
+        try (FileInputStream input = new FileInputStream(file)) {
+            parser.setInput(input, "UTF-8");
+            for (int type=parser.getEventType(); type!=XmlPullParser.END_DOCUMENT; type=parser.next()) {
+                if (type==XmlPullParser.START_TAG && "string".equals(parser.getName()) && "progress".equals(parser.getAttributeValue(null,"name"))) {
+                    JSONObject exam=new JSONObject(parser.nextText()).getJSONObject("exam");
+                    String first=exam.getJSONArray("ids").getString(0);
+                    JSONObject flags=exam.getJSONObject("flags"), answers=exam.getJSONObject("answers");
+                    if (exam.getInt("i")!=1 || flags.length()!=1 || answers.length()!=1 || !flags.getBoolean(first) || !answers.getBoolean(first))
+                        throw new Exception("Acknowledged mock snapshot did not reach disk");
+                    Log.i("GuidaSmoke","PASS acknowledged mock snapshot on disk");
+                    return;
+                }
+            }
+        }
+        throw new Exception("Missing durable study snapshot");
     }
     @Override public void onStart() {
         Bundle result = new Bundle();
@@ -164,9 +189,10 @@ public final class GuidaSmoke extends Instrumentation {
                 tap("nav:3"); tap("begin");
                 check("fresh timed mock in Italian","S.exam.ids.length===30 && S.exam.ids.every(n=>bank[n].official) && document.querySelector('#timer') && !document.querySelector('.english')");
                 tap("flag");tap("examAnswer:1");tap("examGo:1");
-                check("exam writes through to Android storage", "JSON.parse(GuidaAndroid.getProgress()).exam.i===1 && Object.keys(S.exam.flags).length===1");
+                check("exam writes through to Android storage", "(()=>{const e=JSON.parse(GuidaAndroid.getProgress()).exam;return storageOK && e.i===1 && e.flags[e.ids[0]]===true && e.answers[e.ids[0]]===true && Object.keys(e.flags).length===1 && Object.keys(e.answers).length===1})()");
+                checkDurableExam();
             } else if ("exam".equals(phase)) {
-                check("restored timed mock","S.exam && S.exam.i===1 && Object.keys(S.exam.flags).length===1 && Object.keys(S.exam.answers).length===1");
+                check("restored timed mock","S.exam && S.exam.i===1 && S.exam.flags[S.exam.ids[0]]===true && S.exam.answers[S.exam.ids[0]]===true && Object.keys(S.exam.flags).length===1 && Object.keys(S.exam.answers).length===1 && document.body.innerText.includes('Domanda 2 di 30')");
                 tap("submit");tap("finish");
                 check("exam scoring and daily activity", "!S.exam && S.history[0].ids.length===30 && S.scores[S.history[0].ids[0]].seen>=1");
                 tap("nav:0"); tap("settings");

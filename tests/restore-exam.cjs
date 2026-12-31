@@ -9,6 +9,9 @@ const ids=Object.keys(bank).slice(0,30),now=Date.now();
 const active={ids,i:0,answers:{},start:now-1000};
 function load(x){return ctx.restore({...raw,...x})}
 assert.equal(load({exam:active}).exam.end,active.start+1200000);
+const paused={...active,i:1,flags:{[ids[0]]:true},answers:{[ids[0]]:true}};
+const resumed=load({exam:paused}).exam;
+assert.deepEqual(JSON.parse(JSON.stringify(resumed)),{ids,i:1,flags:paused.flags,answers:paused.answers,start:paused.start,end:paused.start+1200000});
 for(const exam of [{...active,start:now+86400000},{...active,ids:[...ids.slice(0,29),'31']},{...active,finished:now}]){
  const s=load({exam});assert.equal(s.exam,null);assert.equal(s.days['2026-01-01'],3);assert.equal(s.restoreNotice,true)
 }

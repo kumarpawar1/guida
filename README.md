@@ -12,11 +12,22 @@ Study driving theory in English and Italian, prepare for a mock exam and plan an
 
 ## Browser development
 
-Open the repository in a two-core Codespace using **Code → Codespaces**. The development container prepares the SDK and builds all three clients. Port 4173 serves a private live preview with auto-reload. Use the normal distribution server to test offline installation. Review the [free limits](docs/COSTS.md) before starting a cloud machine.
+Open the repository in a two-core Codespace using **Code → Codespaces**. The official prebuilt development container starts the Community web preview without downloading Gradle, Android SDK, npm packages or browser engines. Port 4173 serves a private live preview with auto-reload. Use the normal distribution server to test offline installation. Review the [free limits](docs/COSTS.md) before starting a cloud machine.
+
+For the additional clients, run these explicit commands in the **cloud** terminal when needed (not on your phone); do not run concurrent assembly/builds in one checkout:
+
+```sh
+bash scripts/bootstrap.sh mcp            # locked dependencies, build and test MCP
+bash scripts/bootstrap.sh tests          # optional Python and local Worker test dependencies
+bash scripts/bootstrap.sh android-setup  # optional, larger JDK 17 and verified Android/Gradle downloads
+bash scripts/bootstrap.sh android        # build and verify Android packages
+```
+
+Android GitHub Actions remains the preferred zero-cost build path and does not rely on Codespaces. The development image tracks the official Ubuntu Noble release line; exact CI versions and repository toolchain checks remain in force. If Codespaces is in recovery mode, first save changes to a branch and use **Codespaces: Rebuild Container** from the Command Palette with the updated configuration. The prebuilt image avoids a repository-specific container build before the editor opens.
 
 ## Independent build
 
-Clone the project using the HTTPS URL displayed by GitHub under **Code**. Open the root of the checkout. Use Linux x86-64, Python 3.12+, Node 24, npm, JDK 17, Android platform 36, Build Tools 36.0.0, Gradle 8.13 and the Android SDK tools. The included development container specifies these components. There is no Kotlin source or required Kotlin plugin. All following commands run at repository root.
+Clone the project using the HTTPS URL displayed by GitHub under **Code**. Open the root of the checkout. Use Linux x86-64, Python 3.12+, Node 24, npm, JDK 17, Android platform 36, Build Tools 36.0.0, Gradle 8.13 and the Android SDK tools. The cloud bootstrap modes and CI specify these components, and the optional Android setup uses checked archive downloads. There is no Kotlin source or required Kotlin plugin. All following commands run at repository root.
 
 ```sh
 python3 -m venv .venv

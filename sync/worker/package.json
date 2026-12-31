@@ -5,10 +5,17 @@
   "type": "module",
   "license": "AGPL-3.0-or-later",
   "scripts": {
-    "test": "node --test tests.mjs"
+    "test": "node --test tests.mjs chunk-tests.mjs live-v2-tests.mjs"
   },
-  "engines": { "node": ">=24" },
+  "engines": {
+    "node": ">=24"
+  },
   "devDependencies": {
     "miniflare": "5.20261217.1"
+  },
+  "overrides": {
+    "miniflare": {
+      "ws": "8.23.2"
+    }
   }
 }

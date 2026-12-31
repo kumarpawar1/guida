@@ -1,0 +1,50 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later. Synthetic native adapter tests. */
+const vm=require('node:vm'),fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
+const window=new EventTarget(),document=new EventTarget();document.hidden=false;
+let request,canceled=[],paused=0;
+const native={endpoint:()=> 'https://synthetic.invalid.workers.dev',request(...args){request=args;return true},cancel(id){canceled.push(id)}};
+const ctx=vm.createContext({window,document,Headers,Response,TextDecoder,Uint8Array,atob,Error});
+vm.runInContext(fs.readFileSync(path.join(__dirname,'../ui/native-sync.js'),'utf8'),ctx);
+const bridge=vm.runInContext('GuidaAndroidSync',ctx);
+vm.runInContext('const GuidaSyncPilot={pause:()=>window.onpause()}',ctx);
+window.onpause=()=>paused++;
+const body={status:200,body:'{"encrypted":"synthetic"}',etag:'"'+ 'a'.repeat(64)+'"',retry:'60'};
+function respond(id,value=body){window.guidaPilotReply(id,Buffer.from(JSON.stringify(value)).toString('base64'))}
+(async()=>{
+ assert.equal(bridge.endpoint(),'');
+ await assert.rejects(bridge.fetcher('https://synthetic.invalid.workers.dev/',{method:'GET',headers:{}}));
+ window.GuidaNativeSync=native;
+ assert.equal(bridge.endpoint(),native.endpoint());
+ const url=native.endpoint()+'/v2/channels/'+'a'.repeat(32);
+ const headers={Authorization:'Bearer '+'a'.repeat(64),'X-Guida-Pilot-Key':'b'.repeat(64)};
+ const first=bridge.fetcher(url,{method:'GET',headers});
+ assert.equal(request[1],url);assert.equal(request[2],'GET');assert.equal(request[3],headers.Authorization);
+ assert.equal(request[4],headers['X-Guida-Pilot-Key']);assert.equal(request[5],'');assert.equal(request[9],'');
+ await assert.rejects(bridge.fetcher(url,{method:'GET',headers}));
+ respond(request[0]+1); // mismatched reply cannot resolve current request.
+ respond(request[0]);const result=await first;
+ assert.equal(result.status,200);assert.equal(result.headers.get('etag'),body.etag);
+ assert.equal(result.headers.get('retry-after'),'60');assert.equal(await result.text(),body.body);
+ await assert.rejects(bridge.fetcher(url,{method:'GET',headers:{...headers,Cookie:'synthetic=no'}}));
+ const controller=new AbortController();
+ const second=bridge.fetcher(url,{method:'GET',headers,signal:controller.signal});
+ const secondId=request[0];controller.abort();await assert.rejects(second);
+ assert.equal(canceled.at(-1),secondId);
+ respond(secondId);
+ const third=bridge.fetcher(url,{method:'DELETE',headers:{...headers,'If-Match':body.etag}});
+ assert.equal(request[6],body.etag);
+ const thirdId=request[0];respond(thirdId,{status:204,body:''});
+ assert.equal((await third).status,204);
+ const leased=bridge.fetcher(url+'/uploads/'+'b'.repeat(32)+'/'+ 'chunks/0',{method:'PUT',headers:{...headers,'Content-Type':'text/plain','X-Guida-Upload-Lease':body.etag},body:'synthetic'});
+ assert.equal(request[5],body.etag);assert.equal(request[8],'text/plain');assert.equal(request[9],'synthetic');
+ respond(request[0],{status:200,body:'{}'});await leased;
+ const fourth=bridge.fetcher(url,{method:'GET',headers});
+ window.dispatchEvent(new Event('pagehide'));
+ await assert.rejects(fourth);assert.equal(paused,1);
+ const fifth=bridge.fetcher(url,{method:'GET',headers});
+ document.hidden=true;document.dispatchEvent(new Event('visibilitychange'));
+ await assert.rejects(fifth);assert.equal(paused,2);
+ native.request=()=>false;
+ await assert.rejects(bridge.fetcher(url,{method:'GET',headers}));
+ console.log('PASS Android native transport synthetic adapter checks: hidden default, exact headers, bounded single-flight, stale callbacks, cancellation, background clearing, no real network');
+})().catch(err=>{console.error(err);process.exitCode=1});
