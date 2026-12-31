@@ -4,7 +4,7 @@ import {randomBytes,createHash,timingSafeEqual} from 'node:crypto';
 import {pathToFileURL} from 'node:url';
 import {makePairing,makeSyncClient,SyncUnavailable} from '../client.mjs';
 import coach from '../../shared/static/coach-core.js';
-import {describeResponse} from './pilot-diagnostics.mjs';
+import {describeResponse,describeFailure} from './pilot-diagnostics.mjs';
 import {LIMIT,PART} from './chunked.mjs';
 
 export const PILOT_ORIGIN='https://guida-study-pilot.kmrpawar88.workers.dev';
@@ -36,8 +36,9 @@ export async function pilotV2Probe({pilotKey,fetcher=fetch}={}){
   const number=++requests;
   let r;
   try{
-   r=await fetcher(url,{...init,redirect:'error',cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',signal:init.signal||AbortSignal.timeout(25000)});
-   diagnostics.push(describeResponse(number,method,r));
+   const headers={...init.headers,'X-Guida-Synthetic-Diagnostic':'1'};
+   r=await fetcher(url,{...init,headers,redirect:'error',cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',signal:init.signal||AbortSignal.timeout(25000)});
+   diagnostics.push({...describeResponse(number,method,r),...await describeFailure(r)});
   }catch{
    if(beginning)uncertainStart=true;
    // Do not leak URLs, credentials, response bodies or arbitrary exceptions.

@@ -46,6 +46,15 @@ canonical repository; the existing protected `cloudflare-pilot-validation`
 environment must restrict the branch and require an owner/reviewer approval of
 the exact commit. No secrets in command arguments, code, issue reports or PRs.
 
+For diagnosis of a failed synthetic reservation only, the reviewed Worker may
+set `SYNC_DIAGNOSTICS=enabled` temporarily while the one-channel pilot is open.
+The response can then contain a fixed phase/fault category only when the
+authenticated non-browser operator explicitly requests it; raw exceptions,
+SQL and identifiers are never sent. This flag is disabled by default, must
+be disabled again after the test, and is not an entitlement for real learners.
+The probe also classifies a small, allowlisted set of 503 error bodies without
+recording the body. The atomic transaction and generic error remain unchanged.
+
 The probe attempts cleanup using known stage leases and a reviewed current
 revision, then checks API absence. An ambiguous reservation response can leave
 an expiring pending stage even when GET returns 404; this is reported as an

@@ -10,6 +10,7 @@
  "vars": {
    "SYNC_MODE": "closed",
    "SYNC_CHUNKED": "disabled",
+   "SYNC_DIAGNOSTICS": "disabled",
    "ALLOWED_ORIGINS": "",
    "MAX_CHANNELS": "30"
  },

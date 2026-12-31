@@ -213,3 +213,32 @@ test('pilot diagnostics classify intermediary transformations without leaking he
   assert(!JSON.stringify(report).includes(sensitive));assert(!JSON.stringify(report).includes(tag));
  }
 });
+
+test('reservation fault diagnostics require authenticated single-channel pilot opt-in; raw SQL errors never leave Worker',async()=>{
+ const {describeFailure}=await import('./pilot-diagnostics.mjs');
+ const p=makePairing(),generation=randomBytes(16).toString('hex'),sensitive='private-fake-SQL-error';
+ const manifest={format:'guida-sync-manifest',version:2,salt:Buffer.alloc(16).toString('base64'),iv:Buffer.alloc(12).toString('base64'),ciphertextLength:24,hashes:[createHash('sha256').update('A'.repeat(24)).digest('hex')]};
+ const url=ENDPOINT+'/v2/channels/'+p.channel+'/uploads/'+generation;
+ const db={prepare:()=>({bind:()=>({run:async()=>({success:true})})}),batch:async()=>{throw new Error('D1_ERROR: CHECK constraint failed: '+sensitive);}};
+ const env={DB:db,PILOT_KEY:pilotKey,SYNC_MODE:'pilot',SYNC_CHUNKED:'enabled',MAX_CHANNELS:'1',SYNC_DIAGNOSTICS:'enabled',ALLOWED_ORIGINS:ORIGIN};
+ const req=(changes={},overrides={})=>worker.fetch(new Request(url,{method:'PUT',headers:{Authorization:'Bearer '+p.accessKey,'X-Guida-Pilot-Key':pilotKey,'X-Guida-Synthetic-Diagnostic':'1','If-None-Match':'*','Content-Type':'application/json',...changes},body:JSON.stringify(manifest)}),{...env,...overrides});
+ const allowed=await req();
+ assert.equal(allowed.status,503);
+ assert.deepEqual(await describeFailure(allowed),{phase:'reserve-batch',fault:'constraint',unavailable:'relay-unavailable'});
+ assert(!String(await allowed.text()).includes(sensitive));
+ for(const [changes,overrides] of [[{}, {SYNC_DIAGNOSTICS:'disabled'}],[{}, {MAX_CHANNELS:'2'}],[{Origin:ORIGIN},{}],[{'X-Guida-Synthetic-Diagnostic':'0'},{}]]){
+  const r=await req(changes,overrides);
+  assert.equal(r.status,503);assert.equal(r.headers.get('X-Guida-Pilot-Failure'),null);
+  assert.deepEqual(await describeFailure(r),{unavailable:'relay-unavailable'});
+ }
+ const unauthorized=await req({'X-Guida-Pilot-Key':wrongKey});
+ assert.equal(unauthorized.status,403);assert.equal(unauthorized.headers.get('X-Guida-Pilot-Failure'),null);
+ const readOnly=await req({}, {SYNC_MODE:'read-only'});
+ assert.deepEqual(await describeFailure(readOnly),{unavailable:'read-only'});
+ const quota=await req({}, {DB:{...db,batch:async()=>{throw new Error('D1_ERROR: daily row write limit exceeded '+sensitive);}}});
+ assert.deepEqual(await describeFailure(quota),{phase:'reserve-batch',fault:'quota',unavailable:'relay-unavailable'});
+ const unknown=new Response(JSON.stringify({error:sensitive}),{status:503,headers:{'X-Guida-Pilot-Failure':'reserve-batch:'+sensitive}});
+ assert.deepEqual(await describeFailure(unknown),{});
+ const large=new Response('x'.repeat(4096),{status:503});
+ assert.deepEqual(await describeFailure(large),{});
+});
